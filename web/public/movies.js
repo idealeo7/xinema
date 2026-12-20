@@ -339,7 +339,7 @@ async function movieView(rawId){
    store.touch({cat:"movie",id:m.id,title,cover});window.XLRes?.watching({cat:"movie",id:m.id,title,cover});
    app.innerHTML=`<div class="ap-detail"><a class="back" href="#/movies">${ic("arrow")} Back to movies</a><div class="ap-detail-head">${cover?safeImg(cover,"","ap-poster"):""}<div><p class="ap-kicker">NOW PLAYING</p><h1 class="dt">${esc(title)}</h1><p class="mu">${esc([m.year,m.format].filter(Boolean).join(" · ")||"Movie")}</p><button class="btn g" id="sv">${saved?ic("check")+" Saved":"Save"}</button></div></div>
    <div class="ap-watch-head"><h2>Watch movie</h2>${embed?`<div class="ap-player-actions"><button class="btn g" id="apReload" type="button">${ic("refresh")} Reload player</button><button class="btn" id="apFullscreen" type="button">${ic("full")} Fullscreen</button></div>`:""}</div>
-   <div class="ap-player-wrap" id="apPlayerWrap">${embed?`<iframe class="ap-player" id="apFrame" title="${esc(title)} player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="apPlayerLoading"><span class="spin"></span><span>Loading player inside Xinema…</span><small>If it stays blank, this stream provider may block embedded playback.</small></div>`:`<div class="empty">No stream server is available right now. Please try again later.</div>`}</div>
+   <div class="ap-player-wrap" id="apPlayerWrap">${embed?`<iframe sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" class="ap-player" id="apFrame" title="${esc(title)} player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="apPlayerLoading"><span class="spin"></span><span>Loading player inside Xinema…</span><small>If it stays blank, this stream provider may block embedded playback.</small></div>`:`<div class="empty">No stream server is available right now. Please try again later.</div>`}</div>
    <p class="mu ap-footnote">The player stays inside Xinema. Playback depends on the third-party provider; some providers block in-app embedding or may not have a working stream for this title.</p></div>`;
    const sv=$("#sv");if(sv)sv.onclick=e=>{const on=store.toggle({cat:"movie",id:m.id,title,cover});e.currentTarget.innerHTML=on?ic("check")+" Saved":"Save"};
    if(m.soon){$(".ap-watch-head")?.remove();$("#apPlayerWrap").outerHTML=soonBlock(x0(m.raw?.release_date),"movie");$(".ap-footnote")?.remove();return}
@@ -517,7 +517,7 @@ async function animeWatch(id,m,token){
  const wrap=$("#aWrap");
  const drawList=()=>{
   const n=epCount(S.s),pages=Math.ceil(n/RANGE);S.r=Math.min(S.r,pages-1);
-  $("#aCount").textContent=`Season ${S.s} · ${n} episode${n===1?"":"s"}`;
+  $("#aCount").textContent=`${n} episode${n===1?"":"s"} (AniList)`;
   $("#aSeasons").innerHTML=seasonNums.length>1?seasonNums.map(s=>`<button type="button" class="${s===S.s?"on":""}" data-s="${s}">Season ${s}</button>`).join(""):"";
   $("#aRanges").innerHTML=pages>1?Array.from({length:pages},(_,p)=>`<button type="button" class="${p===S.r?"on":""}" data-r="${p}">${absN(S.s,p*RANGE+1)}–${absN(S.s,Math.min(n,(p+1)*RANGE))}</button>`).join(""):"";
   const a=S.r*RANGE+1,b=Math.min(n,a+RANGE-1);let h="";
@@ -528,11 +528,11 @@ async function animeWatch(id,m,token){
   if(S.e>epCount(S.s))S.e=1;S.r=Math.floor((S.e-1)/RANGE);
   seen.add(S.s+"-"+S.e);
   try{localStorage.setItem(KEY,JSON.stringify({s:S.s,e:S.e}));localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-2000)))}catch{}window.XLRes?.watching({cat:"anime",id,title:m.title,cover:m.cover,s:S.s,e:S.e});
-  $("#aLbl").textContent=`Season ${S.s} · Episode ${S.e}`;
+  $("#aLbl").textContent=`Episode ${S.e} of ${epCount()}`;
   $("#aPrev").disabled=S.s===seasonNums[0]&&S.e<=1;
   $("#aNext").disabled=S.s===seasonNums[seasonNums.length-1]&&S.e>=epCount(S.s);
   drawList();
-  wrap.innerHTML=`<iframe class="ap-player" id="aFrame" title="${esc(m.title)} S${S.s}E${S.e}" src="${esc(srv.url(map.tmdb,S.s,S.e))}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="aLoad"><span class="spin"></span><span>Loading episode ${absN(S.s,S.e)}…</span></div>`;
+  wrap.innerHTML=`<iframe sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" class="ap-player" id="aFrame" title="${esc(m.title)} S${S.s}E${S.e}" src="${esc(srv.url(map.tmdb,S.s,S.e))}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="aLoad"><span class="spin"></span><span>Loading episode ${absN(S.s,S.e)}…</span></div>`;
   $("#aFrame").addEventListener("load",()=>$("#aLoad")?.classList.add("is-loaded"),{once:true});
  };
  const step=d=>{let e=S.e+d,i=seasonNums.indexOf(S.s);if(e<1){if(i>0){S.s=seasonNums[i-1];e=epCount(S.s)}else e=1}else if(e>epCount(S.s)){if(i<seasonNums.length-1){S.s=seasonNums[i+1];e=1}else e=epCount(S.s)}S.e=e;render()};
@@ -568,7 +568,7 @@ function embedSwitch(wrap,title,list,{autoPick=false,first=0}={}){
  const draw=()=>{lst.innerHTML=list.map((s,i)=>`<button class="btn srv ${i===active?"":"g"}${i===rank[0]?" best":""}${lat[i]===Infinity?" down":""}" type="button" data-i="${i}"><span>${i===rank[0]?ic("bolt")+" ":""}${esc(s.label)}</span>${tag(i)?`<em>${tag(i)}</em>`:""}</button>`).join("")};
  const pick=i=>{
   active=i;tried.add(i);clearTimeout(ft);draw();let f=wrap.querySelector("iframe"),ld=wrap.querySelector(".ap-player-loading");
-  if(!f){wrap.innerHTML=`<iframe class="ap-player" title="${esc(title)} player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading"><span class="spin"></span><span>Loading ${esc(list[i].label)}…</span><small>If it stays blank, try another server.</small></div>`;f=wrap.querySelector("iframe");ld=wrap.querySelector(".ap-player-loading")}
+  if(!f){wrap.innerHTML=`<iframe sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" class="ap-player" title="${esc(title)} player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading"><span class="spin"></span><span>Loading ${esc(list[i].label)}…</span><small>If it stays blank, try another server.</small></div>`;f=wrap.querySelector("iframe");ld=wrap.querySelector(".ap-player-loading")}
   else{ld?.classList.remove("is-loaded");const t=ld?.querySelector("span:last-of-type");if(t)t.textContent=`Loading ${list[i].label}…`}
   let ok=false;f.onload=()=>{ok=true;clearTimeout(ft);ld?.classList.add("is-loaded")};f.src=list[i].url;
   ft=setTimeout(()=>{if(ok)return;const nx=rank.find(j=>!tried.has(j));if(nx!=null){st.textContent=`${list[i].label} is slow, trying ${list[nx].label}…`;pick(nx)}},6500);

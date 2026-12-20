@@ -1,1 +1,144 @@
-{"id":"./","name":"Xinema – Anime, Movies & Series","short_name":"Xinema","description":"Browse anime and stream movies and series, ad-free.","lang":"en","dir":"ltr","start_url":"./?source=pwa","scope":"./","display":"standalone","display_override":["standalone","minimal-ui"],"orientation":"any","background_color":"#000000","theme_color":"#000000","categories":["entertainment","video"],"prefer_related_applications":false,"launch_handler":{"client_mode":"navigate-existing"},"icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icons/maskable-192.png","sizes":"192x192","type":"image/png","purpose":"maskable"},{"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"},{"src":"icons/icon.png","sizes":"any","type":"image/svg+xml","purpose":"any"}],"shortcuts":[{"name":"Anime","short_name":"Anime","url":"./#/anime","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"}]},{"name":"Movies","short_name":"Movies","url":"./#/movies","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"}]},{"name":"Series","short_name":"Series","url":"./#/series","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"}]},{"name":"Library","short_name":"Library","url":"./#/library","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"}]}]}
+{
+ "id": "./",
+ "name": "Xinema – Anime, Movies & Series",
+ "short_name": "Xinema",
+ "description": "Xinema: watch anime, movies and series in one clean, ad-free app. Trending and most popular titles, genre filters, resume where you left off.",
+ "lang": "en",
+ "dir": "ltr",
+ "start_url": "./?source=pwa",
+ "scope": "./",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "any",
+ "background_color": "#000000",
+ "theme_color": "#000000",
+ "categories": [
+  "entertainment",
+  "video"
+ ],
+ "prefer_related_applications": false,
+ "launch_handler": {
+  "client_mode": "navigate-existing"
+ },
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/icon.png",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Anime",
+   "short_name": "Anime",
+   "url": "./#/anime",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Movies",
+   "short_name": "Movies",
+   "url": "./#/movies",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Series",
+   "short_name": "Series",
+   "url": "./#/series",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Library",
+   "short_name": "Library",
+   "url": "./#/library",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
+ ],
+ "keywords": [
+  "Xinema",
+  "anime",
+  "watch anime",
+  "anime online",
+  "anime streaming",
+  "anime free",
+  "free anime",
+  "anime movies",
+  "anime series",
+  "movies",
+  "watch movies",
+  "free movies",
+  "movie streaming",
+  "series",
+  "TV series",
+  "watch series",
+  "free series",
+  "TV shows",
+  "streaming app",
+  "ad-free streaming",
+  "ad free",
+  "no ads",
+  "anime app",
+  "movie app",
+  "series app",
+  "Android anime app",
+  "Windows streaming app",
+  "popular anime",
+  "trending anime",
+  "top rated anime",
+  "new anime",
+  "AniList",
+  "MyAnimeList",
+  "seasonal anime"
+ ]
+}

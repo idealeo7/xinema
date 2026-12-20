@@ -103,7 +103,7 @@ async function seriesView(rawId){
   const url=SERIES_SERVERS[S.srv].url(tmdb,imdb,S.s,S.e);
   clearTimeout(ft);
   if(!url){wrap.innerHTML='<div class="empty">This server has no stream for this title. Pick another server.</div>';return}
-  wrap.innerHTML=`<iframe class="ap-player" id="sFrame" title="${esc(title)} S${S.s}E${S.e}" src="${esc(url)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="sLoad"><span class="spin"></span><span>Loading episode ${nOf()}…</span><small>If it stays blank, try another server.</small></div>`;
+  wrap.innerHTML=`<iframe sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" class="ap-player" id="sFrame" title="${esc(title)} S${S.s}E${S.e}" src="${esc(url)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="sLoad"><span class="spin"></span><span>Loading episode ${nOf()}…</span><small>If it stays blank, try another server.</small></div>`;
   let ok=false;$("#sFrame").addEventListener("load",()=>{ok=true;clearTimeout(ft);$("#sLoad")?.classList.add("is-loaded")},{once:true});
   const my=S.srv,sk=S.s,ek=S.e;
   ft=setTimeout(()=>{if(ok||my!==S.srv||sk!==S.s||ek!==S.e)return;const nx=srvList().find(x=>x.i>S.srv);if(nx){S.srv=nx.i;render()}},14000);
