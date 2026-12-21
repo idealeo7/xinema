@@ -33,7 +33,20 @@ jobs:
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
           if [ -n "${KEYSTORE_BASE64}" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > release.jks
+            # Stray spaces or line breaks from copy-paste are removed before decoding.
+            if ! printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n\t' | base64 -d > release.jks 2>/dev/null; then
+              echo "::error::KEYSTORE_BASE64 is not valid base64. Paste the full contents of xinema-release.jks.b64 again."
+              exit 1
+            fi
+            KEY_ALIAS="${KEY_ALIAS:-xinema}"
+            if ! keytool -list -keystore release.jks -storepass "$KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+              echo "::error::KEYSTORE_PASSWORD does not open the keystore. Check the value in keystore-password.txt."
+              exit 1
+            fi
+            if ! keytool -list -keystore release.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+              echo "::error::KEY_ALIAS '$KEY_ALIAS' is not in the keystore. The alias is xinema."
+              exit 1
+            fi
           else
             echo "::warning::KEYSTORE_BASE64 is not set; signing with a temporary key for this run."
             KEY_ALIAS=xinema
