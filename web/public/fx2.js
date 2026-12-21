@@ -54,4 +54,35 @@ document.addEventListener("keydown",e=>{
  if(e.key!=="F11"||e.repeat||!window.ipc?.postMessage)return;
  e.preventDefault();window.ipc.postMessage("fullscreen");
 });
+/* Ad shield: a transparent layer over each stream that swallows clicks, so ad click-throughs cannot open anything.
+   A thin bar at the top switches it off when the player's own controls are needed. Stays on by default. */
+const SHIELD_KEY="xl-shield";
+const shieldOn=()=>{try{return localStorage.getItem(SHIELD_KEY)!=="0"}catch{return true}};
+const addShield=frame=>{
+ const host=frame.parentElement;
+ if(!host||host.querySelector(":scope > .ad-shield"))return;
+ if(getComputedStyle(host).position==="static")host.style.position="relative";
+ const s=document.createElement("div");s.className="ad-shield";
+ s.innerHTML='<button type="button" class="ad-shield-bar"></button>';
+ host.append(s);
+ const btn=s.querySelector("button");
+ const apply=()=>{
+  const on=shieldOn();
+  s.classList.toggle("off",!on);
+  btn.setAttribute("aria-pressed",String(on));
+  btn.textContent=on?"Ad shield on · tap to switch off for player controls":"Ad shield off · tap to switch on";
+ };
+ btn.addEventListener("click",()=>{try{localStorage.setItem(SHIELD_KEY,shieldOn()?"0":"1")}catch{}apply()});
+ apply();
+};
+const scanFrames=root=>{
+ if(!root||!root.querySelectorAll)return;
+ if(root.matches?.("iframe.ap-player"))addShield(root);
+ root.querySelectorAll("iframe.ap-player").forEach(addShield);
+};
+const appEl=document.getElementById("app");
+if(appEl&&"MutationObserver" in window){
+ new MutationObserver(recs=>{for(const r of recs)for(const n of r.addedNodes)if(n.nodeType===1)scanFrames(n)}).observe(appEl,{childList:true,subtree:true});
+}
+scanFrames(appEl);
 })();

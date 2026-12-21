@@ -287,3 +287,9 @@ html.js-rv .rv:not(.rv-in){opacity:0}
 .tab-hs{margin:0 0 18px}
 /* Tab slideshow: sharp images, no blur */
 .tab-hs .hs-bg.is-cover{filter:none;inset:-4%;width:108%;height:108%}
+
+/* Ad shield over stream embeds */
+.ad-shield{position:absolute;inset:0;z-index:20;background:transparent;cursor:default}
+.ad-shield.off{inset:auto 0 auto 0;height:auto;background:none;pointer-events:none}
+.ad-shield-bar{pointer-events:auto;position:absolute;top:0;left:0;right:0;height:26px;border:0;margin:0;padding:0 10px;text-align:left;font:600 11px/26px system-ui,sans-serif;color:#fff;background:#000a;cursor:pointer}
+.ad-shield.off .ad-shield-bar{position:relative;background:#000c}
