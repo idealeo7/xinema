@@ -285,3 +285,5 @@ html.js-rv .rv:not(.rv-in){opacity:0}
 
 /* Most-popular slideshow on list tabs */
 .tab-hs{margin:0 0 18px}
+/* Tab slideshow: sharp images, no blur */
+.tab-hs .hs-bg.is-cover{filter:none;inset:-4%;width:108%;height:108%}

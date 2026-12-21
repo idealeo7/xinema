@@ -20,7 +20,7 @@ async function popular(key){
 
 function slide(s,i,n){
  return `<article class="hs-slide" data-i="${i}" data-pos="${i===0?"on":i===1?"next":i===n-1?"prev":"far"}" aria-roledescription="slide" aria-label="${i+1} of ${n}">
-  <img class="hs-bg is-cover" src="${esc2(s.cover)}" alt="" decoding="async" referrerpolicy="no-referrer" loading="lazy" draggable="false">
+  <img class="hs-bg${s.banner?"":" is-cover"}" src="${esc2(s.banner||s.cover)}" alt="" decoding="async" referrerpolicy="no-referrer" loading="lazy" draggable="false">
   <div class="hs-in"><div class="hs-copy">
    <span class="pill">#${i+1} MOST POPULAR</span>
    <h1>${esc2(s.title)}</h1>

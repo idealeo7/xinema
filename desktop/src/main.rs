@@ -14,8 +14,7 @@ use include_dir::{include_dir, Dir};
 use std::borrow::Cow;
 use tao::{
     dpi::LogicalSize,
-    event::{ElementState, Event, WindowEvent},
-    keyboard::KeyCode,
+    event::{Event, WindowEvent},
     event_loop::{ControlFlow, EventLoop},
     window::{Fullscreen, WindowBuilder},
 };
@@ -59,14 +58,24 @@ fn main() -> wry::Result<()> {
     let filter = Filter::new(&[AD_HOSTS, STRICT_HOSTS], ALLOW_HOSTS);
     let nav_filter = filter.clone();
 
+    // Shared so the page's F11 message can change the window from the WebView callback.
+    let window = std::sync::Arc::new(window);
+    let ipc_window = window.clone();
+
     let webview = WebViewBuilder::new()
         .with_custom_protocol("xlunar".into(), |_id, req| serve(req.uri().path()))
         // Top-level navigation only to the app and allowed stream hosts (blocks ad redirects).
         .with_navigation_handler(move |url| nav_filter.allows_navigation(&url))
         // No popups or window.open at all.
         .with_new_window_req_handler(|_url, _features| NewWindowResponse::Deny)
+        // The page sends "fullscreen" on F11. WebView2 holds keyboard focus, so the window never gets the key itself.
+        .with_ipc_handler(move |req| {
+            if req.body().as_str() == "fullscreen" {
+                toggle_fullscreen(&ipc_window);
+            }
+        })
         .with_url("xlunar://localhost/index.html")
-        .build(&window)?;
+        .build(&*window)?;
 
     // Stop every sub-request (scripts, iframes, images, XHR) that goes to a blocked host.
     start_blocker(&webview, filter);
@@ -74,26 +83,22 @@ fn main() -> wry::Result<()> {
     let _webview = webview;
     event_loop.run(move |event, _, control_flow| {
         *control_flow = ControlFlow::Wait;
-
-        if let Event::WindowEvent { event, .. } = event {
-            match event {
-                WindowEvent::CloseRequested => *control_flow = ControlFlow::Exit,
-                WindowEvent::KeyboardInput { event, .. }
-                    if event.state == ElementState::Pressed
-                        && !event.repeat
-                        && event.physical_key == KeyCode::F11 =>
-                {
-                    // F11 toggles borderless fullscreen on and off.
-                    if window.fullscreen().is_some() {
-                        window.set_fullscreen(None);
-                    } else {
-                        window.set_fullscreen(Some(Fullscreen::Borderless(None)));
-                    }
-                }
-                _ => {}
-            }
+        if let Event::WindowEvent {
+            event: WindowEvent::CloseRequested,
+            ..
+        } = event
+        {
+            *control_flow = ControlFlow::Exit;
         }
     });
+}
+
+fn toggle_fullscreen(window: &tao::window::Window) {
+    if window.fullscreen().is_some() {
+        window.set_fullscreen(None);
+    } else {
+        window.set_fullscreen(Some(Fullscreen::Borderless(None)));
+    }
 }
 
 #[cfg(windows)]

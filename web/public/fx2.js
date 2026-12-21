@@ -49,4 +49,9 @@ document.addEventListener("DOMContentLoaded",adopt);
 adopt();
 /* Safety net: never leave content hidden if observation stalls */
 setTimeout(()=>document.querySelectorAll(".rv:not(.rv-in)").forEach(el=>{if(el.getBoundingClientRect().top<innerHeight)el.classList.add("rv-in")}),2500);
+/* F11 toggles fullscreen in the desktop app (WebView2 keeps keyboard focus, so Rust gets the key through this message) */
+document.addEventListener("keydown",e=>{
+ if(e.key!=="F11"||e.repeat||!window.ipc?.postMessage)return;
+ e.preventDefault();window.ipc.postMessage("fullscreen");
+});
 })();
