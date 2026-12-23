@@ -192,7 +192,7 @@ function mountStreamLab(box,info,j){
  }
  const S={cur:null,dead:false,skip:new Set(),lastT:0,played:false,t0:0,timer:0,stallT:0,startT:0,abort:new AbortController(),testing:false};
  box.innerHTML=`<div class="player"><video id="mv" controls playsinline preload="metadata" poster="${esc(info.cover)}"></video><div class="player-ov" id="pov"><span class="spin"></span><b id="povT">Testing servers…</b></div></div>
- <div class="srv-panel"><div class="srv-head"><div><b>Streaming servers</b><small id="srvSum">Testing ${cands.length} sources…</small></div><button class="btn g" id="retest">Re-test</button></div><div class="srv-list" id="srvList"></div></div>`;
+ <div class="srv-panel" hidden><div class="srv-head"><div><b>Streaming servers</b><small id="srvSum">Testing ${cands.length} sources…</small></div><button class="btn g" id="retest">Re-test</button></div><div class="srv-list" id="srvList"></div></div>`;
  const video=box.querySelector("#mv"),pov=box.querySelector("#pov"),povT=box.querySelector("#povT"),sum=box.querySelector("#srvSum"),list=box.querySelector("#srvList");
  const bestOf=()=>cands.filter(c=>c.status==="ok"&&!S.skip.has(c.k)).sort((a,b)=>streamScore(b)-streamScore(a))[0];
  const chip=c=>c.status==="wait"?'<span class="chip">Queued</span>':c.status==="test"?'<span class="chip t">Testing…</span>':c.status==="ok"?`<span class="chip ok">${c.mbps!=null?c.mbps.toFixed(1)+" Mbps · ":""}${Math.round(c.ttfb)} ms</span>`:`<span class="chip bad">${esc(c.err||"Failed")}</span>`;
@@ -447,7 +447,7 @@ function animeNoMatch(id,m,token,offline){
  <form class="ap-search" id="amForm"><input id="amQ" type="search" value="${esc(m.romaji||m.title)}" aria-label="Search the stream catalog" autocomplete="off"><button class="btn" type="submit">Search</button><button class="btn g" id="amRetry" type="button">${ic("refresh")} Retry</button></form>
  <div class="srv-list" id="amRes" style="margin-top:14px"></div>`;
  const res=$("#amRes");
- $("#amRetry").onclick=()=>{memo.delete("am:"+id);animeWatch(id,m,token)};
+ $("#amRetry").onclick=()=>{memo.delete("am:v2:"+id);animeWatch(id,m,token)};
  $("#amForm").onsubmit=async ev=>{
   ev.preventDefault();const q=$("#amQ").value.trim();if(!q)return;res.innerHTML='<span class="mu"><span class="spin"></span> Searching…</span>';
   const lists=await Promise.all(["series","movie"].map(k=>cineJSON(`/catalog/${k}/top/search=${encodeURIComponent(q)}.json`).then(j=>(j?.metas||[]).filter(x=>IMDB_ID.test(x.id||"")).slice(0,8).map(x=>({...x,kind:k}))).catch(()=>null)));
@@ -462,7 +462,7 @@ function animeNoMatch(id,m,token,offline){
    const map=await cineBuild(b.dataset.id,b.dataset.k);
    if(!map?.tmdb){res.insertAdjacentHTML("afterbegin",'<span class="mu" style="flex-basis:100%">That entry has no stream id. Pick another one.</span>');b.disabled=false;return}
    try{localStorage.setItem(AM_KEY(id),JSON.stringify(map))}catch{}
-   memo.delete("am:"+id);animeWatch(id,m,token);
+   memo.delete("am:v2:"+id);animeWatch(id,m,token);
   }catch{b.disabled=false}
  };
  $("#amForm").requestSubmit();
@@ -517,7 +517,7 @@ async function animeWatch(id,m,token){
  const wrap=$("#aWrap");
  const drawList=()=>{
   const n=epCount(S.s),pages=Math.ceil(n/RANGE);S.r=Math.min(S.r,pages-1);
-  $("#aCount").textContent=`${n} episode${n===1?"":"s"} (AniList)`;
+  $("#aCount").textContent=`${n} episode${n===1?"":"s"}`;
   $("#aSeasons").innerHTML=seasonNums.length>1?seasonNums.map(s=>`<button type="button" class="${s===S.s?"on":""}" data-s="${s}">Season ${s}</button>`).join(""):"";
   $("#aRanges").innerHTML=pages>1?Array.from({length:pages},(_,p)=>`<button type="button" class="${p===S.r?"on":""}" data-r="${p}">${absN(S.s,p*RANGE+1)}–${absN(S.s,Math.min(n,(p+1)*RANGE))}</button>`).join(""):"";
   const a=S.r*RANGE+1,b=Math.min(n,a+RANGE-1);let h="";
@@ -528,7 +528,7 @@ async function animeWatch(id,m,token){
   if(S.e>epCount(S.s))S.e=1;S.r=Math.floor((S.e-1)/RANGE);
   seen.add(S.s+"-"+S.e);
   try{localStorage.setItem(KEY,JSON.stringify({s:S.s,e:S.e}));localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-2000)))}catch{}window.XLRes?.watching({cat:"anime",id,title:m.title,cover:m.cover,s:S.s,e:S.e});
-  $("#aLbl").textContent=`Episode ${S.e} of ${epCount()}`;
+  $("#aLbl").textContent=`Episode ${S.e} of ${epCount(S.s)}`;
   $("#aPrev").disabled=S.s===seasonNums[0]&&S.e<=1;
   $("#aNext").disabled=S.s===seasonNums[seasonNums.length-1]&&S.e>=epCount(S.s);
   drawList();
@@ -562,13 +562,13 @@ function embedSwitch(wrap,title,list,{autoPick=false,first=0}={}){
  if(!list.length){wrap.innerHTML='<div class="empty">CinemaOS could not match this title to a playable movie.</div>';return;}
  const panel=document.createElement("div");panel.className="srv-panel";
  panel.innerHTML='<div class="srv-head"><div><b>Servers</b><small class="bs-status">Ready</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn bs-btn" type="button">'+ic("bolt")+' Find best server</button></div></div><div class="srv-list bs-list"></div>';
- warmHosts(list.map(s=>s.url));wrap.after(panel);const lst=panel.querySelector(".bs-list"),st=panel.querySelector(".bs-status"),sb=panel.querySelector(".bs-btn");
+ warmHosts(list.map(s=>s.url));panel.hidden=list.length<2;wrap.after(panel);const lst=panel.querySelector(".bs-list"),st=panel.querySelector(".bs-status"),sb=panel.querySelector(".bs-btn");
  let active=autoPick?-1:first,lat=[],rank=[],scanning=false,ft=0,tried=new Set();
  const tag=i=>lat[i]===undefined?"":lat[i]===Infinity?"down":lat[i]+" ms";
  const draw=()=>{lst.innerHTML=list.map((s,i)=>`<button class="btn srv ${i===active?"":"g"}${i===rank[0]?" best":""}${lat[i]===Infinity?" down":""}" type="button" data-i="${i}"><span>${i===rank[0]?ic("bolt")+" ":""}${esc(s.label)}</span>${tag(i)?`<em>${tag(i)}</em>`:""}</button>`).join("")};
  const pick=i=>{
   active=i;tried.add(i);clearTimeout(ft);draw();let f=wrap.querySelector("iframe"),ld=wrap.querySelector(".ap-player-loading");
-  if(!f){wrap.innerHTML=`<iframe class="ap-player" title="${esc(title)} player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading"><span class="spin"></span><span>Loading ${esc(list[i].label)}…</span><small>If it stays blank, try another server.</small></div>`;f=wrap.querySelector("iframe");ld=wrap.querySelector(".ap-player-loading")}
+  if(!f){wrap.innerHTML=`<iframe class="ap-player" title="${esc(title)} player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading"><span class="spin"></span><span>Loading ${esc(list[i].label)}…</span><small>If it stays blank, reload the page.</small></div>`;f=wrap.querySelector("iframe");ld=wrap.querySelector(".ap-player-loading")}
   else{ld?.classList.remove("is-loaded");const t=ld?.querySelector("span:last-of-type");if(t)t.textContent=`Loading ${list[i].label}…`}
   let ok=false;f.onload=()=>{ok=true;clearTimeout(ft);ld?.classList.add("is-loaded")};f.src=list[i].url;
   ft=setTimeout(()=>{if(ok)return;const nx=rank.find(j=>!tried.has(j));if(nx!=null){st.textContent=`${list[i].label} is slow, trying ${list[nx].label}…`;pick(nx)}},6500);

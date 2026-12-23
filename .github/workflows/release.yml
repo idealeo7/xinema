@@ -98,7 +98,8 @@ jobs:
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $iscc)) { throw "Inno Setup compiler was not found at $iscc" }
           Copy-Item -Force Xinema-pc.exe installer\Xinema-pc.exe
-          & $iscc /DAppVersion=33.0.0 installer\Xinema.iss
+          $build = [regex]::Match((Get-Content web/public/version.js -Raw), 'XL_BUILD=(\d+)').Groups[1].Value
+          & $iscc "/DAppVersion=33.0.$build" installer\Xinema.iss
           if (!(Test-Path "installer\Xinema-Setup.exe")) { throw "Setup wizard was not produced" }
 
       - uses: actions/upload-artifact@v4

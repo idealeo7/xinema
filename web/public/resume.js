@@ -1,7 +1,7 @@
 "use strict";
 /* Resume memory: remembers where a movie or episode was left and forgets it once that episode or movie is finished.
    Finish signals: a native player reaching the end, or an embed player posting an "ended" message.
-   Embeds on other domains usually send no such message, so the title is cleared when the viewer moves on instead. */
+   Embeds on other domains usually send no such message; opening another episode then replaces the old position. */
 (()=>{
 const RKEY="nyra:res",SAVE_EVERY=5000;
 const get=()=>{try{return JSON.parse(localStorage.getItem(RKEY))||{}}catch{return{}}};

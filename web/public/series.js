@@ -80,14 +80,13 @@ async function seriesView(rawId){
  <div class="ap-watch-head"><div><h2>Watch</h2><div class="ep-now" id="sLbl"></div></div><div class="ap-player-actions"><button class="btn g" id="sReload" type="button">${ic("refresh")} Reload</button><button class="btn" id="sFs" type="button">${ic("full")} Fullscreen</button></div></div>
  <div class="ap-player-wrap" id="sWrap"></div>
  <div class="ep-nav"><button class="btn g" id="sPrev" type="button">${ic("left")} Prev</button><span class="ep-src"><i></i><span id="sSrv"></span></span><button class="btn" id="sNext" type="button">Next ${ic("right")}</button></div>
- <div class="srv-panel"><div class="srv-head"><div><b>Servers</b><small>If a server is blank or wrong, try another.</small></div></div><div class="srv-list" id="sSrvList"></div></div>
  <section class="ep-panel"><div class="ep-head"><b>Episodes</b><span class="mu" id="sCount"></span></div><div class="ep-seasons" id="sSeasons"></div><div class="ep-ranges" id="sRanges"></div><div class="ep-grid" id="sGrid"></div></section>
  ${meta.description?`<section class="ap-about"><h2>About</h2><p style="max-width:70ch;white-space:pre-line">${esc(meta.description)}</p></section>`:""}
  <p class="mu ap-footnote">Playback uses CinemaOS only; availability depends on the title.</p></div>`;
  const wrap=$("#sWrap");let ft=0;
  warmHosts(SERIES_SERVERS.map(s=>s.url(tmdb,imdb,1,1)).filter(Boolean));
  const srvList=()=>SERIES_SERVERS.map((s,i)=>({i,label:s.label,url:s.url(tmdb,imdb,S.s,S.e)})).filter(x=>x.url);
- const drawSrv=()=>{$("#sSrvList").innerHTML=srvList().map(x=>`<button class="btn srv ${x.i===S.srv?"":"g"}" type="button" data-i="${x.i}"><span>${esc(x.label)}</span></button>`).join("");$("#sSrv").textContent=SERIES_SERVERS[S.srv].label};
+ const drawSrv=()=>{$("#sSrv").textContent=SERIES_SERVERS[S.srv].label};
  const cur=()=>eps(S.s).find(x=>x.e===S.e);
  const render=()=>{
   const list=eps(S.s);if(!list.some(x=>x.e===S.e))S.e=list[0]?.e||1;
@@ -102,14 +101,13 @@ async function seriesView(rawId){
   epDraw("s",F);drawSrv();
   const url=SERIES_SERVERS[S.srv].url(tmdb,imdb,S.s,S.e);
   clearTimeout(ft);
-  if(!url){wrap.innerHTML='<div class="empty">This server has no stream for this title. Pick another server.</div>';return}
-  wrap.innerHTML=`<iframe class="ap-player" id="sFrame" title="${esc(title)} S${S.s}E${S.e}" src="${esc(url)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="sLoad"><span class="spin"></span><span>Loading episode ${nOf()}…</span><small>If it stays blank, try another server.</small></div>`;
+  if(!url){wrap.innerHTML='<div class="empty">No stream is available for this title.</div>';return}
+  wrap.innerHTML=`<iframe class="ap-player" id="sFrame" title="${esc(title)} S${S.s}E${S.e}" src="${esc(url)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="sLoad"><span class="spin"></span><span>Loading episode ${nOf()}…</span><small>If it stays blank, tap Reload.</small></div>`;
   let ok=false;$("#sFrame").addEventListener("load",()=>{ok=true;clearTimeout(ft);$("#sLoad")?.classList.add("is-loaded")},{once:true});
   const my=S.srv,sk=S.s,ek=S.e;
   ft=setTimeout(()=>{if(ok||my!==S.srv||sk!==S.s||ek!==S.e)return;const nx=srvList().find(x=>x.i>S.srv);if(nx){S.srv=nx.i;render()}},14000);
  };
  epWire("s",F,render,wrap);
- $("#sSrvList").onclick=ev=>{const b=ev.target.closest("button[data-i]");if(b){S.srv=Number(b.dataset.i);render()}};
  $("#sPrev").onclick=()=>{if(epStep(F,-1))render()};$("#sNext").onclick=()=>{if(epStep(F,1))render()};$("#sReload").onclick=render;
  $("#sFs").onclick=()=>{const f=$("#sFrame");(f?.requestFullscreen||f?.webkitRequestFullscreen)?.call(f)};
  $("#sv").onclick=e=>{const on=store.toggle({cat:"series",id,title,cover});e.currentTarget.innerHTML=on?ic("check")+" Saved":"Save"};

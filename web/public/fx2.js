@@ -55,9 +55,9 @@ document.addEventListener("keydown",e=>{
  e.preventDefault();window.ipc.postMessage("fullscreen");
 });
 /* Ad shield: a transparent layer over each stream that swallows clicks, so ad click-throughs cannot open anything.
-   A thin bar at the top switches it off when the player's own controls are needed. Stays on by default. */
+   A thin bar at the top switches it off when the player's own controls are needed. Off by default so the player's Play button works. */
 const SHIELD_KEY="xl-shield";
-const shieldOn=()=>{try{return localStorage.getItem(SHIELD_KEY)!=="0"}catch{return true}};
+const shieldOn=()=>{try{return localStorage.getItem(SHIELD_KEY)==="1"}catch{return true}};
 const addShield=frame=>{
  const host=frame.parentElement;
  if(!host||host.querySelector(":scope > .ad-shield"))return;
@@ -70,7 +70,7 @@ const addShield=frame=>{
   const on=shieldOn();
   s.classList.toggle("off",!on);
   btn.setAttribute("aria-pressed",String(on));
-  btn.textContent=on?"Ad shield on · tap to switch off for player controls":"Ad shield off · tap to switch on";
+  btn.textContent=on?"Ad shield on · tap here to use the player again":"Tap to block ad clicks";
  };
  btn.addEventListener("click",()=>{try{localStorage.setItem(SHIELD_KEY,shieldOn()?"0":"1")}catch{}apply()});
  apply();
@@ -85,4 +85,10 @@ if(appEl&&"MutationObserver" in window){
  new MutationObserver(recs=>{for(const r of recs)for(const n of r.addedNodes)if(n.nodeType===1)scanFrames(n)}).observe(appEl,{childList:true,subtree:true});
 }
 scanFrames(appEl);
+/* Tap ripple on buttons, tabs and cards */
+document.addEventListener("pointerdown",e=>{
+ if(!on()||!e.target?.closest?.(".btn,.card,.ep-tile,.set-menu-btn,.hs-nav,nav a"))return;
+ const r=document.createElement("span");r.className="ripple";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";
+ document.body.append(r);r.addEventListener("animationend",()=>r.remove(),{once:true});
+},{passive:true});
 })();

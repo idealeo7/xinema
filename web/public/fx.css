@@ -293,3 +293,22 @@ html.js-rv .rv:not(.rv-in){opacity:0}
 .ad-shield.off{inset:auto 0 auto 0;height:auto;background:none;pointer-events:none}
 .ad-shield-bar{pointer-events:auto;position:absolute;top:0;left:0;right:0;height:26px;border:0;margin:0;padding:0 10px;text-align:left;font:600 11px/26px system-ui,sans-serif;color:#fff;background:#000a;cursor:pointer}
 .ad-shield.off .ad-shield-bar{position:relative;background:#000c}
+
+/* ---- Motion pass 3 ---- */
+/* "backwards" fill leaves no transform behind, so fixed-position children keep working */
+#app>*:not(.bn){animation:pg-in .5s cubic-bezier(.2,.7,.2,1) backwards}
+#app>*:nth-child(2){animation-delay:.06s}
+#app>*:nth-child(n+3){animation-delay:.12s}
+@keyframes pg-in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.btn,.ep-tile,.chips button{transition:scale .15s ease,filter .2s ease,box-shadow .2s ease}
+.btn:active,.ep-tile:active,.chips button:active{scale:.94}
+.ep-tile:not(:disabled):hover{scale:1.06}
+.ep-tile.on{animation:ep-glow 2.4s ease-in-out infinite}
+@keyframes ep-glow{50%{filter:brightness(1.25)}}
+.genre-chips button{animation:chip-in .4s ease backwards}
+.genre-chips button:nth-child(2n){animation-delay:.05s}
+.genre-chips button:nth-child(3n){animation-delay:.1s}
+@keyframes chip-in{from{opacity:0;translate:0 8px}to{opacity:1;translate:0 0}}
+.ripple{position:fixed;width:12px;height:12px;margin:-6px;border-radius:50%;pointer-events:none;z-index:9999;border:2px solid #ffffffaa;animation:ripple .55s ease-out forwards}
+@keyframes ripple{to{opacity:0;scale:6}}
+@media (prefers-reduced-motion:reduce){#app>*:not(.bn),.ep-tile.on,.genre-chips button{animation:none}.ripple{display:none}}

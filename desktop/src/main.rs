@@ -18,7 +18,7 @@ use tao::{
     event_loop::{ControlFlow, EventLoop},
     window::{Fullscreen, WindowBuilder},
 };
-use wry::{http::Response, NewWindowResponse, WebViewBuilder};
+use wry::{http::Response, NewWindowResponse, WebContext, WebViewBuilder};
 
 static WEB: Dir<'_> = include_dir!("$CARGO_MANIFEST_DIR/../web/public");
 
@@ -62,12 +62,23 @@ fn main() -> wry::Result<()> {
     let window = std::sync::Arc::new(window);
     let ipc_window = window.clone();
 
-    let webview = WebViewBuilder::new()
+    // WebView2 keeps its data beside the exe by default. An installed copy sits in Program Files, which is
+    // read-only for normal users, so the app failed on launch. Keep the data in the user's own folder.
+    let data_dir =
+        std::env::var_os("LOCALAPPDATA").map(|p| std::path::PathBuf::from(p).join("Xinema"));
+    let mut web_context = WebContext::new(data_dir);
+
+    let webview = WebViewBuilder::new_with_web_context(&mut web_context)
         .with_custom_protocol("xlunar".into(), |_id, req| serve(req.uri().path()))
         // Top-level navigation only to the app and allowed stream hosts (blocks ad redirects).
         .with_navigation_handler(move |url| nav_filter.allows_navigation(&url))
-        // No popups or window.open at all.
-        .with_new_window_req_handler(|_url, _features| NewWindowResponse::Deny)
+        // No popups. Only our own download and profile links open, in the default browser.
+        .with_new_window_req_handler(|url, _features| {
+            if EXTERNAL.iter().any(|prefix| url.starts_with(prefix)) {
+                open_external(&url);
+            }
+            NewWindowResponse::Deny
+        })
         // The page sends "fullscreen" on F11. WebView2 holds keyboard focus, so the window never gets the key itself.
         .with_ipc_handler(move |req| {
             if req.body().as_str() == "fullscreen" {
@@ -91,6 +102,20 @@ fn main() -> wry::Result<()> {
             *control_flow = ControlFlow::Exit;
         }
     });
+}
+
+const EXTERNAL: [&str; 2] = [
+    "https://github.com/idealeo7/x-lunar/releases/",
+    "https://www.instagram.com/haisam.munir",
+];
+
+fn open_external(url: &str) {
+    #[cfg(windows)]
+    let _ = std::process::Command::new("rundll32")
+        .args(["url.dll,FileProtocolHandler", url])
+        .spawn();
+    #[cfg(not(windows))]
+    let _ = url;
 }
 
 fn toggle_fullscreen(window: &tao::window::Window) {
