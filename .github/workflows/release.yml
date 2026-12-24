@@ -1,0 +1,134 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Repack APK with the updated web app
+        run: python3 scripts/repack_apk.py base/X-Lunar-32.apk web unsigned.apk
+
+      - name: Align and sign with the permanent release key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT=$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)
+          if [ -n "${KEYSTORE_BASE64}" ]; then
+            # Stray spaces or line breaks from copy-paste are removed before decoding.
+            if ! printf '%s' "$KEYSTORE_BASE64" | tr -d ' \r\n\t' | base64 -d > release.jks 2>/dev/null; then
+              echo "::error::KEYSTORE_BASE64 is not valid base64. Paste the full contents of xinema-release.jks.b64 again."
+              exit 1
+            fi
+            KEY_ALIAS="${KEY_ALIAS:-xinema}"
+            if ! keytool -list -keystore release.jks -storepass "$KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+              echo "::error::KEYSTORE_PASSWORD does not open the keystore. Check the value in keystore-password.txt."
+              exit 1
+            fi
+            if ! keytool -list -keystore release.jks -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+              echo "::error::KEY_ALIAS '$KEY_ALIAS' is not in the keystore. The alias is xinema."
+              exit 1
+            fi
+          else
+            echo "::warning::KEYSTORE_BASE64 is not set; signing with a temporary key for this run."
+            KEY_ALIAS=xinema
+            KEYSTORE_PASSWORD=xinema-temp-$(openssl rand -hex 12)
+            KEY_PASSWORD="$KEYSTORE_PASSWORD"
+            keytool -genkeypair -v -keystore release.jks -storetype PKCS12 \
+              -storepass "$KEYSTORE_PASSWORD" -keypass "$KEY_PASSWORD" -alias "$KEY_ALIAS" \
+              -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Xinema, O=Xinema, C=US"
+          fi
+          "$BT/zipalign" -p -f 4 unsigned.apk aligned.apk
+          "$BT/apksigner" sign --ks release.jks --ks-pass pass:"$KEYSTORE_PASSWORD" \
+            --ks-key-alias "$KEY_ALIAS" --key-pass pass:"$KEY_PASSWORD" \
+            --out Xinema-android.apk aligned.apk
+          "$BT/apksigner" verify --verbose Xinema-android.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: Xinema-android.apk
+
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+
+      - name: Build Xinema.exe
+        working-directory: desktop
+        run: cargo build --release --locked
+
+      - name: Copy the exe
+        shell: bash
+        run: cp desktop/target/release/Xinema.exe Xinema-pc.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc
+          path: Xinema-pc.exe
+
+      - name: Build Windows setup wizard
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (!(Test-Path $iscc)) { throw "Inno Setup compiler was not found at $iscc" }
+          Copy-Item -Force Xinema-pc.exe installer\Xinema-pc.exe
+          $build = [regex]::Match((Get-Content web/public/version.js -Raw), 'XL_BUILD=(\d+)').Groups[1].Value
+          & $iscc "/DAppVersion=33.0.$build" installer\Xinema.iss
+          if (!(Test-Path "installer\Xinema-Setup.exe")) { throw "Setup wizard was not produced" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-setup
+          path: installer/Xinema-Setup.exe
+
+  release:
+    needs: [apk, exe]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish one release with all builds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BUILD=$(grep -o 'XL_BUILD=[0-9]*' web/public/version.js | grep -o '[0-9]*$')
+          TAG="xinema-${BUILD}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release delete "$TAG" --yes --cleanup-tag
+          fi
+          gh release create "$TAG" dist/Xinema-android.apk dist/Xinema-pc.exe dist/Xinema-Setup.exe \
+            --title "Xinema build ${BUILD}" \
+            --notes "Xinema for Android (.apk), portable Windows (.exe), and Windows installer (Xinema-Setup.exe). Built from ${GITHUB_SHA}." \
+            --target "${GITHUB_SHA}" --latest
+          gh release edit "$TAG" --prerelease=false

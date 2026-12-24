@@ -1,0 +1,26 @@
+# Windows-only extra blocks (strict mode). Analytics, trackers and extra ad networks.
+# Applied on top of web/adblock/adblock-hosts.txt. The allow-list in web/adblock/adblock-allow.txt still wins.
+scorecardresearch.com
+quantserve.com
+moatads.com
+moatpixel.com
+hotjar.com
+mixpanel.com
+chartbeat.com
+chartbeat.net
+newrelic.com
+nr-data.net
+amazon-adsystem.com
+adnxs.com
+casalemedia.com
+indexww.com
+yieldmo.com
+adroll.com
+rlcdn.com
+demdex.net
+krxd.net
+everesttech.net
+addthis.com
+sharethis.com
+disqus.com
+disquscdn.com

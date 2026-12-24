@@ -1,0 +1,27 @@
+[package]
+name = "xinema"
+version = "33.0.0"
+edition = "2021"
+
+[[bin]]
+name = "Xinema"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+codegen-units = 1
+
+[dependencies]
+include_dir = "0.7.4"
+mime_guess = "2.0.5"
+tao = "0.38.0"
+wry = "0.58.2"
+
+[target."cfg(windows)".dependencies]
+webview2-com = "0.39"
+windows = "0.62"
+
+[build-dependencies]
+winres = "0.1.12"

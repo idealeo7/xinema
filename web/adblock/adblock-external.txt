@@ -1,0 +1,9 @@
+# Sites the user may deliberately open (by tapping) in the external browser.
+imdb.com
+github.com
+justwatch.com
+youtube.com
+youtu.be
+anilist.co
+myanimelist.net
+themoviedb.org

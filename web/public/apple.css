@@ -1,0 +1,29 @@
+/* Apple HIG layer. Loaded last. Solid content; Liquid Glass only on floating chrome (html.lg, off by default). */
+:root{--bg:#000;--sf:#1c1c1e;--el:#2c2c2e;--mu:#98989f;--bd:#54545899;--surface-elevated:#1c1c1e;--border-strong:#636366;--r:20px}
+html,body{font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+body:before{display:none}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;letter-spacing:-.022em;line-height:1.15}
+.set-page h1{background:none;color:var(--fg);-webkit-text-fill-color:currentColor;filter:none}
+.srv-panel,.translation-box,.xl-bar{background:var(--sf);border:0;border-radius:var(--r)}
+.set-menu-btn{background:var(--sf);border-color:transparent;border-radius:var(--r)}
+.sm-ic{border-radius:12px;background:var(--el);box-shadow:none}.sm-ic .ic{filter:none}
+@media(hover:hover){.set-menu-btn:hover{box-shadow:none;border-color:var(--border-strong)}}
+.btn:not(:disabled):active,.card:active,#tabs a:active,.set-menu-btn:active,.hs-nav:active,.chips a:active{scale:.96}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+
+/* Tier 0: solid chrome */
+#top,#tabs{background:#1c1c1ef0;border:.5px solid #ffffff24}
+/* Tier 1: Liquid Glass (dark values; the app is dark only) */
+@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
+ html.lg #top,html.lg #tabs,html.lg .hs-nav{background:rgb(28 28 30/.62);-webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);border:.5px solid rgb(255 255 255/.16);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.28),inset 0 0 0 .5px rgb(255 255 255/.1),0 10px 28px rgb(0 0 0/.35)}
+}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
+ html.lg #top,html.lg #tabs,html.lg .hs-nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface-elevated);border:1px solid var(--border-strong)}
+}
+
+/* Small orbit loader */
+.ml-mini{display:inline-block;flex:none;width:52px;height:52px;position:relative;vertical-align:middle}
+.ml-mini .ml-scene{position:absolute;left:-49px;top:-49px;margin:0;scale:.3}
+.ml-mini .ml-moon{display:block}
+.ml-mini .ml-ring{border-width:4px}.ml-mini .ml-ring i{width:20px;height:20px;top:-11px;margin-left:-10px}
