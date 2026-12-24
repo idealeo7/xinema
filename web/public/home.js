@@ -80,12 +80,27 @@ function initHero(root){
  hs.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){hs.classList.remove("paused");hs.style.setProperty("--px",0);hs.style.setProperty("--py",0)}});
  hs.addEventListener("focusin",()=>hs.classList.add("paused"));hs.addEventListener("focusout",()=>hs.classList.remove("paused"));
  try{new IntersectionObserver(([e])=>hs.classList.toggle("offscreen",!e.isIntersecting),{threshold:.25}).observe(hs)}catch{}
- /* swipe */
- let sx=0,sy=0,drag=false,moved=false;
- stage.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;sx=e.clientX;sy=e.clientY;drag=true;moved=false;if(e.pointerType!=="mouse")hs.classList.add("paused")});
- stage.addEventListener("pointermove",e=>{if(drag&&Math.abs(e.clientX-sx)>10)moved=true});
- const end=e=>{if(!drag)return;drag=false;if(e.pointerType!=="mouse")hs.classList.remove("paused");const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)go(i+(dx<0?1:-1))};
- stage.addEventListener("pointerup",end);stage.addEventListener("pointercancel",e=>{drag=false;hs.classList.remove("paused")});
+ /* drag / swipe: the slide follows the finger 1:1, and release speed decides where it lands */
+ let sx=0,sy=0,down=false,moved=false,axis="",dx=0,lx=0,lt=0,v=0;
+ const clear=()=>{hs.classList.remove("dragging");sl.forEach(s=>{s.style.transform="";s.style.opacity=""})};
+ const release=e=>{if(!down)return;down=false;if(e.pointerType!=="mouse")hs.classList.remove("paused");
+  if(axis!=="x")return;
+  const fresh=e.timeStamp-lt<100,aim=dx+(fresh?v*180:0),w=stage.clientWidth||1,turn=e.type==="pointerup"&&n>1&&Math.abs(aim)>Math.min(w*.3,160);
+  stage.offsetWidth;clear();if(turn)go(i+(aim<0?1:-1));};
+ stage.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;sx=lx=e.clientX;sy=e.clientY;lt=e.timeStamp;down=true;moved=false;axis="";dx=v=0;if(e.pointerType!=="mouse")hs.classList.add("paused")});
+ stage.addEventListener("pointermove",e=>{if(!down)return;
+  if(e.pointerType==="mouse"&&!(e.buttons&1)){release(e);return}
+  dx=e.clientX-sx;const dy=e.clientY-sy;
+  if(!axis){if(Math.hypot(dx,dy)<10)return;axis=Math.abs(dx)>Math.abs(dy)*1.2?"x":"y";if(axis==="x"){moved=true;hs.classList.add("dragging");try{stage.setPointerCapture(e.pointerId)}catch{}}}
+  if(axis!=="x"||n<2)return;
+  const dt=e.timeStamp-lt;if(dt>0){v=(e.clientX-lx)/dt;lx=e.clientX;lt=e.timeStamp}
+  const side=dx<0?1:-1,cur=sl[i],nb=sl[(i+side+n)%n];
+  sl.forEach(s=>{if(s!==cur&&s!==nb){s.style.transform="";s.style.opacity=""}});
+  cur.style.transform=`translate3d(${dx}px,0,0)`;
+  nb.style.transform=`translate3d(calc(${side*100}% + ${dx}px),0,0)`;nb.style.opacity="1";
+ });
+ stage.addEventListener("pointerup",release);stage.addEventListener("pointercancel",release);
+ stage.addEventListener("dragstart",e=>e.preventDefault());
  stage.addEventListener("click",e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
  /* 3D parallax: background drifts, poster tilts toward the pointer */
  if(matchMedia("(hover: hover) and (pointer: fine)").matches){
