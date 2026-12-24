@@ -58,9 +58,9 @@ fn main() -> wry::Result<()> {
     let filter = Filter::new(&[AD_HOSTS, STRICT_HOSTS], ALLOW_HOSTS);
     let nav_filter = filter.clone();
 
-    // Shared so the page's F11 message can change the window from the WebView callback.
+    // Shared so the F11 handler can change the window from the WebView callback.
     let window = std::sync::Arc::new(window);
-    let ipc_window = window.clone();
+    let key_window = window.clone();
 
     // WebView2 keeps its data beside the exe by default. An installed copy sits in Program Files, which is
     // read-only for normal users, so the app failed on launch. Keep the data in the user's own folder.
@@ -79,17 +79,12 @@ fn main() -> wry::Result<()> {
             }
             NewWindowResponse::Deny
         })
-        // The page sends "fullscreen" on F11. WebView2 holds keyboard focus, so the window never gets the key itself.
-        .with_ipc_handler(move |req| {
-            if req.body().as_str() == "fullscreen" {
-                toggle_fullscreen(&ipc_window);
-            }
-        })
         .with_url("xlunar://localhost/index.html")
         .build(&*window)?;
 
     // Stop every sub-request (scripts, iframes, images, XHR) that goes to a blocked host.
     start_blocker(&webview, filter);
+    start_f11(&webview, key_window);
 
     let _webview = webview;
     event_loop.run(move |event, _, control_flow| {
@@ -125,6 +120,53 @@ fn toggle_fullscreen(window: &tao::window::Window) {
         window.set_fullscreen(Some(Fullscreen::Borderless(None)));
     }
 }
+
+/// F11 is read from WebView2 itself, so it also works while a stream's own frame has keyboard focus.
+#[cfg(windows)]
+fn start_f11(webview: &wry::WebView, window: std::sync::Arc<tao::window::Window>) {
+    use webview2_com::{
+        AcceleratorKeyPressedEventHandler,
+        Microsoft::Web::WebView2::Win32::{
+            COREWEBVIEW2_KEY_EVENT_KIND, COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN,
+            COREWEBVIEW2_PHYSICAL_KEY_STATUS,
+        },
+    };
+    use wry::WebViewExtWindows;
+    const VK_F11: u32 = 0x7A;
+
+    let handler = AcceleratorKeyPressedEventHandler::create(Box::new(move |_, args| {
+        let Some(args) = args else {
+            return Ok(());
+        };
+        unsafe {
+            let mut kind = COREWEBVIEW2_KEY_EVENT_KIND::default();
+            args.KeyEventKind(&mut kind)?;
+            let mut key = 0u32;
+            args.VirtualKey(&mut key)?;
+            if key == VK_F11 && kind == COREWEBVIEW2_KEY_EVENT_KIND_KEY_DOWN {
+                let mut status = COREWEBVIEW2_PHYSICAL_KEY_STATUS::default();
+                args.PhysicalKeyStatus(&mut status)?;
+                // Holding the key down must not flicker in and out.
+                if !status.WasKeyDown.as_bool() {
+                    toggle_fullscreen(&window);
+                }
+                args.SetHandled(true)?;
+            }
+        }
+        Ok(())
+    }));
+    let mut token: i64 = 0;
+    if let Err(e) = unsafe {
+        webview
+            .controller()
+            .add_AcceleratorKeyPressed(&handler, &mut token)
+    } {
+        eprintln!("F11 could not be set up: {e}");
+    }
+}
+
+#[cfg(not(windows))]
+fn start_f11(_webview: &wry::WebView, _window: std::sync::Arc<tao::window::Window>) {}
 
 #[cfg(windows)]
 fn start_blocker(webview: &wry::WebView, filter: adblock::Filter) {
