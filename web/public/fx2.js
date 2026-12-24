@@ -86,4 +86,20 @@ document.addEventListener("pointerdown",e=>{
  const r=document.createElement("span");r.className="ripple";r.style.left=e.clientX+"px";r.style.top=e.clientY+"px";
  document.body.append(r);r.addEventListener("animationend",()=>r.remove(),{once:true});
 },{passive:true});
+/* Speed: start loading a title's details when the pointer or finger lands on its card.
+   The fetchers cache their results, so the page opens with the data already on the way. */
+let warmTimer=0;const warmed=new Set();
+const warm=href=>{
+ const m=/^#\/(anime|series)\/([^/?]+)$/.exec(href||"");if(!m||warmed.has(href)||navigator.connection?.saveData)return;
+ warmed.add(href);setTimeout(()=>warmed.delete(href),600000);
+ try{const id=decodeURIComponent(m[2]);(m[1]==="anime"?details(id):seriesMeta(id)).catch(()=>warmed.delete(href))}catch{warmed.delete(href)}
+};
+const intent=e=>{
+ const a=e.target?.closest?.('a[href^="#/"]');clearTimeout(warmTimer);
+ if(a)warmTimer=setTimeout(()=>warm(a.getAttribute("href")),e.type==="pointerdown"?0:120);
+};
+document.addEventListener("pointerover",intent,{passive:true});
+document.addEventListener("pointerdown",intent,{passive:true});
+/* A scroll gesture is not intent to open */
+document.addEventListener("pointercancel",()=>clearTimeout(warmTimer),{passive:true});
 })();
