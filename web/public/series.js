@@ -38,7 +38,7 @@ async function seriesTab(q){
  async function load(reset=false){
   if(busy||stale(token))return;busy=true;const my=++seq;btn.hidden=true;
   if(reset){all=[];more=true;grid.innerHTML=""}
-  st.hidden=false;st.innerHTML='<span class="inline-loader"><span class="logo-loader mini"><img src="icons/icon.png" alt=""></span> Loading series…</span>';
+  st.hidden=false;st.innerHTML='<span class="inline-loader"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span> Loading series…</span>';
   try{
    const items=await seriesCatalog("popular",{genre:term?"":genre,search:term,skip:all.length});
    if(stale(token)||my!==seq)return;
@@ -104,7 +104,7 @@ async function seriesView(rawId){
   const url=SERIES_SERVERS[S.srv].url(tmdb,imdb,us,ue);
   clearTimeout(ft);
   if(!url){wrap.innerHTML='<div class="empty">No stream is available for this title.</div>';return}
-  wrap.innerHTML=`<iframe class="ap-player" id="sFrame" title="${esc(title)} S${S.s}E${S.e}" src="${esc(url)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="sLoad"><span class="spin"></span><span>Loading episode ${nOf()}…</span><small>If it stays blank, tap Reload.</small></div>`;
+  wrap.innerHTML=`<iframe class="ap-player" id="sFrame" title="${esc(title)} S${S.s}E${S.e}" src="${esc(url)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="sLoad"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span><span>Loading episode ${nOf()}…</span><small>If it stays blank, tap Reload.</small></div>`;
   let ok=false;$("#sFrame").addEventListener("load",()=>{ok=true;clearTimeout(ft);$("#sLoad")?.classList.add("is-loaded")},{once:true});
   const my=S.srv,sk=S.s,ek=S.e;
   ft=setTimeout(()=>{if(ok||my!==S.srv||sk!==S.s||ek!==S.e)return;const nx=srvList().find(x=>x.i>S.srv);if(nx){S.srv=nx.i;render()}},14000);

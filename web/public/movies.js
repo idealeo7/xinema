@@ -191,7 +191,7 @@ function mountStreamLab(box,info,j){
   return lab={destroy(){}};
  }
  const S={cur:null,dead:false,skip:new Set(),lastT:0,played:false,t0:0,timer:0,stallT:0,startT:0,abort:new AbortController(),testing:false};
- box.innerHTML=`<div class="player"><video id="mv" controls playsinline preload="metadata" poster="${esc(info.cover)}"></video><div class="player-ov" id="pov"><span class="spin"></span><b id="povT">Testing servers…</b></div></div>
+ box.innerHTML=`<div class="player"><video id="mv" controls playsinline preload="metadata" poster="${esc(info.cover)}"></video><div class="player-ov" id="pov"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span><b id="povT">Testing servers…</b></div></div>
  <div class="srv-panel" hidden><div class="srv-head"><div><b>Streaming servers</b><small id="srvSum">Testing ${cands.length} sources…</small></div><button class="btn g" id="retest">Re-test</button></div><div class="srv-list" id="srvList"></div></div>`;
  const video=box.querySelector("#mv"),pov=box.querySelector("#pov"),povT=box.querySelector("#povT"),sum=box.querySelector("#srvSum"),list=box.querySelector("#srvList");
  const bestOf=()=>cands.filter(c=>c.status==="ok"&&!S.skip.has(c.k)).sort((a,b)=>streamScore(b)-streamScore(a))[0];
@@ -301,7 +301,7 @@ async function moviesTab(q){
  }
  async function load(reset=false){
   if(loadingNow||stale(token))return;loadingNow=true;btn.hidden=true;st.hidden=false;
-  st.innerHTML='<span class="inline-loader"><span class="logo-loader mini"><img src="icons/icon.png" alt=""></span> Loading movies…</span>';
+  st.innerHTML='<span class="inline-loader"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span> Loading movies…</span>';
   if(reset){page=1;total=0;all=[];grid.innerHTML=""}
   try{
    const data=await apMovies({page,genre:activeGenre});if(stale(token))return;
@@ -316,7 +316,7 @@ async function moviesTab(q){
  async function runSearch(){
   searchText=queryInput.value.trim();const seq=++searchSeq;
   if(searchText.length<2){searchRes=[];draw();return}
-  st.hidden=false;st.innerHTML='<span class="inline-loader"><span class="logo-loader mini"><img src="icons/icon.png" alt=""></span> Searching all movies…</span>';
+  st.hidden=false;st.innerHTML='<span class="inline-loader"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span> Searching all movies…</span>';
   const needle=searchText.toLocaleLowerCase();
   const [cine,loc]=await Promise.all([cineCatalog("popular",{search:searchText}).catch(()=>[]),Promise.resolve(all.filter(x=>x.title.toLocaleLowerCase().includes(needle)))]);
   if(seq!==searchSeq||stale(token))return;
@@ -339,7 +339,7 @@ async function movieView(rawId){
    store.touch({cat:"movie",id:m.id,title,cover});window.XLRes?.watching({cat:"movie",id:m.id,title,cover});
    app.innerHTML=`<div class="ap-detail"><a class="back" href="#/movies">${ic("arrow")} Back to movies</a><div class="ap-detail-head">${cover?safeImg(cover,"","ap-poster"):""}<div><p class="ap-kicker">NOW PLAYING</p><h1 class="dt">${esc(title)}</h1><p class="mu">${esc([m.year,m.format].filter(Boolean).join(" · ")||"Movie")}</p><button class="btn g" id="sv">${saved?ic("check")+" Saved":"Save"}</button></div></div>
    <div class="ap-watch-head"><h2>Watch movie</h2>${embed?`<div class="ap-player-actions"><button class="btn g" id="apReload" type="button">${ic("refresh")} Reload player</button><button class="btn" id="apFullscreen" type="button">${ic("full")} Fullscreen</button></div>`:""}</div>
-   <div class="ap-player-wrap" id="apPlayerWrap">${embed?`<iframe class="ap-player" id="apFrame" title="${esc(title)} player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="apPlayerLoading"><span class="spin"></span><span>Loading player inside Xinema…</span><small>If it stays blank, this stream provider may block embedded playback.</small></div>`:`<div class="empty">No stream server is available right now. Please try again later.</div>`}</div>
+   <div class="ap-player-wrap" id="apPlayerWrap">${embed?`<iframe class="ap-player" id="apFrame" title="${esc(title)} player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="apPlayerLoading"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span><span>Loading player inside Xinema…</span><small>If it stays blank, this stream provider may block embedded playback.</small></div>`:`<div class="empty">No stream server is available right now. Please try again later.</div>`}</div>
    <p class="mu ap-footnote">The player stays inside Xinema. Playback depends on the third-party provider; some providers block in-app embedding or may not have a working stream for this title.</p></div>`;
    const sv=$("#sv");if(sv)sv.onclick=e=>{const on=store.toggle({cat:"movie",id:m.id,title,cover});e.currentTarget.innerHTML=on?ic("check")+" Saved":"Save"};
    if(m.soon){$(".ap-watch-head")?.remove();$("#apPlayerWrap").outerHTML=soonBlock(x0(m.raw?.release_date),"movie");$(".ap-footnote")?.remove();return}
@@ -360,7 +360,7 @@ async function movieView(rawId){
  const jw=`https://www.justwatch.com/us/search?q=${encodeURIComponent(info.title)}`;
  const ext=(href,label)=>`<a class="btn g" data-ext="1" target="_blank" rel="noopener noreferrer nofollow" href="${esc(href)}">${esc(label)}</a>`;
  app.innerHTML=`${info.banner?`<div class="bn" style="--im:url('${esc(info.banner)}')"></div>`:""}<div class="det">${safeImg(info.cover,"","ph")}<div><h1 class="dt">${esc(info.title)}</h1><p class="mu">${esc(meta.join(" · "))}</p><div class="tags">${info.genres.map(g=>`<span>${esc(g)}</span>`).join("")}</div>${free?'<span class="pill">FREE · FULL MOVIE</span><br>':""}<button class="btn g" id="sv">${saved?ic("check")+" Saved":"Save"}</button>${free?ext(`${IA}/details/${encodeURIComponent(info.iaId)}`,"Internet Archive"):ext(jw,"Where to watch")+ext(`https://www.imdb.com/title/${encodeURIComponent(rawId)}/`,"IMDb")}</div></div>
- ${free?"":'<div id="embBox"></div>'}<h2>Watch</h2><div id="watchBox">${free?'<div id="labBox"></div>':'<div id="freeBox" class="free-box"><p class="mu"><span class="spin"></span> Checking for a free full-length copy…</p></div>'}</div>
+ ${free?"":'<div id="embBox"></div>'}<h2>Watch</h2><div id="watchBox">${free?'<div id="labBox"></div>':'<div id="freeBox" class="free-box"><p class="mu"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span> Checking for a free full-length copy…</p></div>'}</div>
  ${info.trailer?`<h2>Trailer</h2>${trailerHTML(info.trailer,info.title)}`:""}
  <h2>About</h2><p style="white-space:pre-line;max-width:70ch" id="desc">${esc(info.desc)||"No description."}</p>${info.desc?`<div class="translation-box"><div class="translation-head"><span>Quick translation</span><button class="translate-btn" id="translateDesc">Translate to English</button></div><div class="translation-text">Translate the description on demand.</div></div>`:""}
  ${info.director.length?`<p class="mu">Director: ${esc(info.director.join(", "))}</p>`:""}${info.cast.length?`<p class="mu">Cast: ${esc(info.cast.join(", "))}</p>`:""}`;
@@ -476,7 +476,7 @@ function animeNoMatch(id,m,token,offline){
  const res=$("#amRes");
  $("#amRetry").onclick=()=>{memo.delete("am:v3:"+id);animeWatch(id,m,token)};
  $("#amForm").onsubmit=async ev=>{
-  ev.preventDefault();const q=$("#amQ").value.trim();if(!q)return;res.innerHTML='<span class="mu"><span class="spin"></span> Searching…</span>';
+  ev.preventDefault();const q=$("#amQ").value.trim();if(!q)return;res.innerHTML='<span class="mu"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span> Searching…</span>';
   const lists=await Promise.all(["series","movie"].map(k=>cineJSON(`/catalog/${k}/top/search=${encodeURIComponent(q)}.json`).then(j=>(j?.metas||[]).filter(x=>IMDB_ID.test(x.id||"")).slice(0,8).map(x=>({...x,kind:k}))).catch(()=>null)));
   if(stale(token))return;
   if(lists.every(l=>l===null)){res.innerHTML='<span class="mu">Couldn\'t reach the catalog. Try again in a moment.</span>';return}
@@ -521,7 +521,7 @@ function epWire(p,F,render,wrap){
 }
 
 async function animeWatch(id,m,token){
- app.innerHTML=`<a class="back" href="#/anime/${id}">${ic("arrow")} ${esc(m.title)}</a><div class="empty"><span class="spin"></span> Finding streams…</div>`;
+ app.innerHTML=`<a class="back" href="#/anime/${id}">${ic("arrow")} ${esc(m.title)}</a><div class="empty"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span> Finding streams…</div>`;
  let map=null,offline=false;try{map=await animeMap(m)}catch{offline=true}
  if(stale(token))return;
  if(!map?.tmdb){animeNoMatch(id,m,token,offline);return}
@@ -562,7 +562,7 @@ async function animeWatch(id,m,token){
   const mb=$("#aMode");if(mb)mb.textContent=`Wrong episode? Numbering: ${NAMES[mode]}`;
   drawList();
   const [s,e]=streamEp(mode,map,S.e,season);
-  wrap.innerHTML=`<iframe class="ap-player" id="aFrame" title="${esc(m.title)} episode ${S.e}" src="${esc(srv.url(map.tmdb,s,e))}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="aLoad"><span class="spin"></span><span>Loading episode ${S.e}…</span></div>`;
+  wrap.innerHTML=`<iframe class="ap-player" id="aFrame" title="${esc(m.title)} episode ${S.e}" src="${esc(srv.url(map.tmdb,s,e))}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="aLoad"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span><span>Loading episode ${S.e}…</span></div>`;
   $("#aFrame").addEventListener("load",()=>$("#aLoad")?.classList.add("is-loaded"),{once:true});
  };
  const go=e=>{S.e=Math.min(Math.max(e,1),total);render()};
@@ -598,7 +598,7 @@ function embedSwitch(wrap,title,list,{autoPick=false,first=0}={}){
  const draw=()=>{lst.innerHTML=list.map((s,i)=>`<button class="btn srv ${i===active?"":"g"}${i===rank[0]?" best":""}${lat[i]===Infinity?" down":""}" type="button" data-i="${i}"><span>${i===rank[0]?ic("bolt")+" ":""}${esc(s.label)}</span>${tag(i)?`<em>${tag(i)}</em>`:""}</button>`).join("")};
  const pick=i=>{
   active=i;tried.add(i);clearTimeout(ft);draw();let f=wrap.querySelector("iframe"),ld=wrap.querySelector(".ap-player-loading");
-  if(!f){wrap.innerHTML=`<iframe class="ap-player" title="${esc(title)} player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading"><span class="spin"></span><span>Loading ${esc(list[i].label)}…</span><small>If it stays blank, reload the page.</small></div>`;f=wrap.querySelector("iframe");ld=wrap.querySelector(".ap-player-loading")}
+  if(!f){wrap.innerHTML=`<iframe class="ap-player" title="${esc(title)} player" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span><span>Loading ${esc(list[i].label)}…</span><small>If it stays blank, reload the page.</small></div>`;f=wrap.querySelector("iframe");ld=wrap.querySelector(".ap-player-loading")}
   else{ld?.classList.remove("is-loaded");const t=ld?.querySelector("span:last-of-type");if(t)t.textContent=`Loading ${list[i].label}…`}
   let ok=false;f.onload=()=>{ok=true;clearTimeout(ft);ld?.classList.add("is-loaded")};f.src=list[i].url;
   ft=setTimeout(()=>{if(ok)return;const nx=rank.find(j=>!tried.has(j));if(nx!=null){st.textContent=`${list[i].label} is slow, trying ${list[nx].label}…`;pick(nx)}},6500);
@@ -615,6 +615,6 @@ function embedSwitch(wrap,title,list,{autoPick=false,first=0}={}){
  sb.onclick=async()=>{const b=await scan();if(b!=null){tried=new Set();pick(b)}};
  draw();
  if(list.length===1){rank=[0];lat=[0];sb.hidden=true;st.textContent="CinemaOS";draw();pick(0);return}
- if(autoPick){wrap.innerHTML='<div class="ap-player-loading"><span class="spin"></span><span>Finding the fastest server…</span></div>';scan().then(b=>pick(b??first))}
+ if(autoPick){wrap.innerHTML='<div class="ap-player-loading"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span><span>Finding the fastest server…</span></div>';scan().then(b=>pick(b??first))}
  else scan().then(b=>{if(b!=null&&(lat[active]===Infinity||lat[active]>lat[b]*2+150))pick(b)});
 }

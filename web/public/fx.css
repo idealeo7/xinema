@@ -327,9 +327,6 @@ html.js-rv .rv:not(.rv-in){opacity:0}
 
 html.no3d .hs-slide[data-pos=next],html.no3d .hs-slide[data-pos=prev]{transform:none}
 @media(prefers-reduced-motion:reduce){.hs-slide[data-pos=next],.hs-slide[data-pos=prev]{transform:none}}
-/* Existing Liquid glass setting (off by default) also covers the slideshow chips and arrows */
-html.lg .hs .pill,html.lg .hs .tags span,html.lg .hs-nav{background:#ffffff17;border:1px solid #ffffff30;-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);box-shadow:inset 0 1px 0 #ffffff55,0 8px 24px #0006}
-@media(prefers-reduced-transparency:reduce){html.lg .hs .pill,html.lg .hs .tags span,html.lg .hs-nav{background:#14141cf2;-webkit-backdrop-filter:none;backdrop-filter:none}}
 
 /* ---------- Apple-style motion ---------- */
 /* One press response everywhere, on pointer-down. Uses `scale` so it never fights tilt or lift transforms. */
