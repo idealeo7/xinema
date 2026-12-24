@@ -284,3 +284,190 @@ body:not(.mv-off) .hero:before{animation:mv-zoom 24s ease-in-out infinite altern
 .genre-chips button.on{color:#000;border-color:transparent;background:linear-gradient(120deg,var(--b1),var(--b2));font-weight:600}
 /* ---- Tab chips (Anime filters) match the same rounded style ---- */
 .chips a,.chips button{border-radius:12px}
+
+
+/* ============================================================
+   Xinema UI refresh — premium cinema interface
+   Appended overrides only; existing routes and component markup
+   remain unchanged. Theme settings continue to drive the accents.
+   ============================================================ */
+:root{
+  --b1:#8d82ff;
+  --b2:#42d8ee;
+  --ac:#a9a0ff;
+  --ease-apple-out:cubic-bezier(.2,.8,.2,1);
+  --bd:rgba(190,185,255,.14);
+}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{
+  background:
+    radial-gradient(ellipse 70% 38% at 50% -12%,rgba(91,78,190,.20),transparent 72%),
+    radial-gradient(ellipse 42% 28% at 100% 35%,rgba(38,151,175,.07),transparent 75%),
+    #07080d;
+  background-attachment:fixed;
+}
+body:before{
+  height:85vh;
+  background:
+    radial-gradient(55% 48% at 12% 0,rgba(130,112,255,.14),transparent),
+    radial-gradient(42% 42% at 88% 5%,rgba(55,204,224,.09),transparent);
+}
+::selection{background:rgba(141,130,255,.38);color:#fff}
+:focus-visible{outline:2px solid var(--b2);outline-offset:3px}
+#top{
+  width:min(1180px,calc(100% - 32px));
+  margin-top:12px;
+  padding:10px 12px;
+  background:rgba(13,14,23,.78);
+  border-color:rgba(190,185,255,.17);
+  box-shadow:0 14px 42px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.055);
+  backdrop-filter:blur(22px) saturate(145%);
+  -webkit-backdrop-filter:blur(22px) saturate(145%);
+}
+.logo-mark{box-shadow:0 0 22px rgba(141,130,255,.18)}
+#q{
+  min-height:42px;
+  background:rgba(255,255,255,.045);
+  border-color:rgba(255,255,255,.09);
+}
+#q:focus{
+  border-color:var(--b1);
+  background:rgba(141,130,255,.075);
+  box-shadow:0 0 0 4px color-mix(in srgb,var(--b1) 13%,transparent);
+}
+main{padding-top:26px}
+h2{font-size:clamp(19px,2vw,22px);letter-spacing:-.55px;margin-top:42px}
+h2:before{background:linear-gradient(180deg,var(--b1),var(--b2));box-shadow:0 0 15px color-mix(in srgb,var(--b1) 45%,transparent)}
+.brand{padding-top:32px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
+.card{min-width:0}
+.pw{
+  border-radius:16px;
+  border-color:rgba(190,185,255,.12);
+  background:linear-gradient(145deg,#171827,#0d0e15);
+  box-shadow:0 8px 24px rgba(0,0,0,.16);
+}
+.card img,.ph{transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .35s}
+@media(hover:hover){
+  .card:hover{transform:translateY(-6px)}
+  .card:hover img{transform:scale(1.055);filter:saturate(1.08)}
+  .card:hover .pw{
+    border-color:color-mix(in srgb,var(--b1) 55%,transparent);
+    box-shadow:0 18px 42px rgba(0,0,0,.34),0 0 0 1px color-mix(in srgb,var(--b1) 12%,transparent);
+  }
+}
+.card b{font-size:14px;line-height:1.38;letter-spacing:-.1px}
+.card small{display:inline-block;margin-top:3px}
+.bd,.ty{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:rgba(255,255,255,.16)}
+.hero{
+  min-height:clamp(340px,55vw,520px);
+  border-radius:26px;
+  border-color:rgba(190,185,255,.2);
+  box-shadow:0 26px 70px rgba(0,0,0,.28);
+}
+.hero:after{
+  background:
+    linear-gradient(0deg,#07080d 1%,rgba(7,8,13,.84) 30%,rgba(7,8,13,.12) 82%),
+    linear-gradient(90deg,rgba(7,8,13,.88),rgba(7,8,13,.08) 90%);
+}
+.hc{padding:clamp(22px,4vw,42px)}
+.hc h1{text-wrap:balance;text-shadow:0 4px 30px rgba(0,0,0,.35)}
+.pill{
+  border-color:color-mix(in srgb,var(--b1) 50%,transparent);
+  background:color-mix(in srgb,var(--b1) 15%,rgba(7,8,13,.65));
+  backdrop-filter:blur(12px);
+}
+.btn{
+  min-height:42px;
+  border-color:color-mix(in srgb,var(--b1) 78%,white 8%);
+  background:rgba(255,255,255,.025);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055);
+}
+.btn:focus-visible{outline-color:var(--b2)}
+@media(hover:hover){
+  .btn:hover{
+    border-color:var(--b2);
+    background:color-mix(in srgb,var(--b1) 13%,transparent);
+    box-shadow:0 8px 24px color-mix(in srgb,var(--b1) 13%,transparent);
+  }
+}
+.btn:not(.g){background:color-mix(in srgb,var(--b1) 9%,transparent)}
+.chips a,.chips button,.ep-seasons button,.ep-ranges button,.seg a{
+  border-color:rgba(190,185,255,.16);
+  background:rgba(255,255,255,.025);
+}
+.chips a.on,.chips button.on,.ep-seasons button.on,.ep-ranges button.on,.seg a.on{
+  border-color:var(--b1);
+  background:color-mix(in srgb,var(--b1) 16%,transparent);
+  box-shadow:0 5px 20px color-mix(in srgb,var(--b1) 12%,transparent);
+}
+#tabs{
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  padding:7px;
+  gap:5px;
+  background:rgba(12,13,21,.82);
+  border-color:rgba(190,185,255,.2);
+  box-shadow:0 18px 55px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.07);
+  backdrop-filter:blur(24px) saturate(150%);
+  -webkit-backdrop-filter:blur(24px) saturate(150%);
+}
+#tabs a{padding:11px 20px}
+#tabs a.on{
+  background:linear-gradient(135deg,color-mix(in srgb,var(--b1) 18%,transparent),color-mix(in srgb,var(--b2) 9%,transparent));
+  border-color:color-mix(in srgb,var(--b1) 42%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 5px 20px rgba(0,0,0,.15);
+}
+#tabs a.on i .ic{filter:drop-shadow(0 0 7px color-mix(in srgb,var(--b1) 55%,transparent))}
+.ap-page,.ap-detail,.set-page{animation:xn-enter .42s var(--ease-apple-out) both}
+@keyframes xn-enter{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.ap-search,.set-card,.ep-panel,.srv-panel,.info-card{
+  border-color:rgba(190,185,255,.15);
+  background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 34px rgba(0,0,0,.12);
+  backdrop-filter:blur(14px);
+}
+.ap-live{background:rgba(52,211,153,.055)}
+.ap-player-wrap{
+  border-radius:20px;
+  border-color:rgba(141,130,255,.27);
+  box-shadow:0 24px 70px rgba(0,0,0,.38),0 0 35px rgba(110,98,210,.09);
+}
+.ap-player-loading{background:radial-gradient(ellipse at center,rgba(45,40,85,.22),#050509 72%)}
+.chap-select,.xl-input{
+  background:#11131d;
+  border-color:rgba(190,185,255,.2);
+}
+.set-card{border-radius:20px}
+.swatch{border-color:rgba(190,185,255,.15)}
+.swatch.on{box-shadow:0 0 0 3px color-mix(in srgb,var(--b1) 14%,transparent)}
+.error-state,.empty{color:var(--mu)}
+@media(max-width:700px){
+  main{padding:18px 13px calc(112px + env(safe-area-inset-bottom))}
+  #top{width:calc(100% - 20px);gap:8px;padding:8px 9px}
+  #top>a:last-child{padding:8px 10px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:18px 11px}
+  .row{gap:11px}
+  .card{flex-basis:138px}
+  .hero{min-height:390px;border-radius:20px}
+  .hc{padding:20px}
+  h2{margin-top:34px}
+}
+@media(max-width:480px){
+  #top{top:calc(5px + env(safe-area-inset-top))}
+  .logo-mark{width:25px;height:25px}
+  .logo .wm{font-size:14px}
+  #q{font-size:14px;padding:8px 12px;min-height:38px}
+  #tabs{bottom:calc(10px + env(safe-area-inset-bottom));width:calc(100vw - 18px)}
+  #tabs a{padding:8px 2px;min-height:52px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 9px}
+  .card b{font-size:12.5px;margin-top:7px}
+  .card small{font-size:11px}
+  .hero{min-height:360px}
+  .hc h1{font-size:clamp(28px,9vw,40px);letter-spacing:-1.2px}
+  .ap-player-wrap{border-radius:13px}
+  .set-card{padding:16px;border-radius:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
