@@ -399,11 +399,21 @@ const titleVariants=m=>{
 };
 /* Exact normalized title only: substring matching let "One Piece" pick "One Piece Film Red". */
 const cinePick=(ms,q)=>{const n=normT(q);if(n.length<2)return null;ms=(ms||[]).filter(x=>IMDB_ID.test(x.id||""));return ms.find(x=>normT(x.name)===n)||null};
-async function cineFind(names,kinds){
+async function cineFind(names,kinds,year){
  let reached=false;
  for(const kind of kinds){
   const res=await Promise.all(names.map(q=>cineJSON(`/catalog/${kind}/top/search=${encodeURIComponent(q)}.json`).then(j=>{reached=true;return j}).catch(()=>null)));
-  for(let i=0;i<names.length;i++){const pick=cinePick(res[i]?.metas,names[i]);if(pick)return{pick,kind,reached}}
+  const seen=new Set();
+  for(let i=0;i<names.length;i++){
+   const want=normT(names[i]);
+   for(const x of res[i]?.metas||[]){
+    if(seen.size>=6||seen.has(x.id)||!IMDB_ID.test(x.id||"")||want.length<2||normT(x.name)!==want)continue;
+    seen.add(x.id);
+    const meta=await cineJSON(`/meta/${kind}/${encodeURIComponent(x.id)}.json`).then(j=>j?.meta).catch(()=>null);
+    const y=parseInt(meta?.releaseInfo||meta?.year)||0;
+    if(meta?.genres?.includes("Animation")&&(!year||!y||Math.abs(y-year)<=1))return{pick:x,kind,reached};
+   }
+  }
  }
  return{pick:null,reached};
 }
@@ -416,28 +426,45 @@ async function idMapExternal(m){
  const mal=String(m.id).startsWith("mal-"),id=mal?String(m.id).slice(4):String(m.id);
  if(!/^\d+$/.test(id))return null;
  const tries=[
-  async()=>{const j=await getJSON(`https://arm.haglund.dev/api/v2/ids?source=${mal?"myanimelist":"anilist"}&id=${id}`,{timeout:7000,retries:1});return{tmdb:Number(j?.themoviedb)||null,imdb:IMDB_ID.test(j?.imdb||"")?j.imdb:""}},
-  async()=>{const j=await getJSON(`https://api.ani.zip/mappings?${mal?"mal_id":"anilist_id"}=${id}`,{timeout:7000,retries:1});const x=j?.mappings||{};return{tmdb:Number(x.themoviedb_id)||null,imdb:IMDB_ID.test(x.imdb_id||"")?x.imdb_id:"",season:Number(x.season?.tmdb)||null}}
+  async()=>{const j=await getJSON(`https://api.ani.zip/mappings?${mal?"mal_id":"anilist_id"}=${id}`,{timeout:7000,retries:1});const x=j?.mappings||{};return{tmdb:Number(x.themoviedb_id)||null,imdb:IMDB_ID.test(x.imdb_id||"")?x.imdb_id:"",season:Number(x.season?.tmdb)||null}},
+  async()=>{const j=await getJSON(`https://arm.haglund.dev/api/v2/ids?source=${mal?"myanimelist":"anilist"}&id=${id}`,{timeout:7000,retries:1});return{tmdb:Number(j?.themoviedb)||null,imdb:IMDB_ID.test(j?.imdb||"")?j.imdb:""}}
  ];
  let out=null,reached=false;
  for(const t of tries){try{const r=await t();reached=true;if(r?.tmdb){out=r;break}}catch{}}
  return{...(out||{}),reached};
 }
-const AM_KEY=id=>"nyra:am:v2:"+id;
-const animeMap=m=>cached("am:v2:"+m.id,864e5,async()=>{
+/* Stream numbering. AniList counts 1..N; the stream database (TMDB) uses seasons.
+   One Piece: TMDB keeps counting straight through its seasons. These are the last episode of seasons 1-22. */
+const OP_TMDB="37854";
+const OP_ENDS=[61,77,91,130,143,195,228,263,336,381,407,421,522,580,642,692,748,803,877,891,1088,1155];
+const opSeason=n=>{const i=OP_ENDS.findIndex(end=>n<=end);return i<0?OP_ENDS.length+1:i+1};
+function streamEp(mode,map,n,season){
+ if(String(map.tmdb)===OP_TMDB)return[opSeason(n),n];
+ if(mode==="one")return[season,n];
+ const nums=Object.keys(map.seasons).map(Number).sort((a,b)=>a-b);let before=0;
+ for(const s of nums){const c=map.seasons[s];if(n<=before+c||s===nums[nums.length-1])return[s,mode==="split"?n-before:n];before+=c}
+ return[season,n];
+}
+function airedCount(m,map){
+ const listed=Object.values(map.seasons).reduce((a,b)=>a+b,0);
+ if(m.status==="RELEASING"&&m.next>1)return m.next-1;
+ if(m.eps)return m.eps;
+ if(String(map.tmdb)===OP_TMDB)return Math.max(listed,1180);
+ return listed||24;
+}
+const AM_KEY=id=>"nyra:am:v3:"+id;
+const animeMap=m=>cached("am:v3:"+m.id,864e5,async()=>{
  try{const o=JSON.parse(localStorage.getItem(AM_KEY(m.id))||"null");if(o?.tmdb)return o}catch{}
  const isMovie=m.format==="MOVIE",k=isMovie?"movie":"series";let map=null,reached=false;
  /* 1) AniList/MAL id mapping is the most reliable link, so it goes first */
  const x=await idMapExternal(m).catch(()=>null);
  if(x){reached=x.reached;if(x.tmdb){
-  map={kind:k,imdb:x.imdb||"",tmdb:x.tmdb,seasons:x.season&&k==="series"?{[x.season]:m.eps||24}:{}};
+  map={kind:k,imdb:x.imdb||"",tmdb:x.tmdb,season:x.season||0,seasons:{}};
   if(x.imdb&&k==="series"){try{const b=await cineBuild(x.imdb,k);if(b?.seasons&&Object.keys(b.seasons).length)map.seasons=b.seasons}catch{}}
  }}
  /* 2) exact title match in the stream catalog, only if the id services have nothing */
- if(!map?.tmdb){try{const f=await cineFind(titleVariants(m),isMovie?["movie","series"]:["series","movie"]);reached=reached||f.reached;if(f.pick){const b=await cineBuild(f.pick.id,f.kind);if(b?.tmdb)map=b}}catch{}}
+ if(!map?.tmdb){try{const f=await cineFind(titleVariants(m),isMovie?["movie","series"]:["series","movie"],parseInt(m.year||String(m.date||"").match(/\d{4}/)?.[0])||0);reached=reached||f.reached;if(f.pick){const b=await cineBuild(f.pick.id,f.kind);if(b?.tmdb)map=b}}catch{}}
  if(!map?.tmdb&&!reached)throw new Error("stream catalog unreachable");
- // Long-running anime use AniList episode totals as one continuous sequence, not TMDB season splits.
- if(map?.tmdb&&map.kind==="series"&&Number(m.eps)>=100)map={...map,seasons:{1:Number(m.eps)}};
  return map?.tmdb?map:null;
 });
 /* Shown when no automatic match exists: search the stream catalog by hand; the pick is remembered. */
@@ -447,7 +474,7 @@ function animeNoMatch(id,m,token,offline){
  <form class="ap-search" id="amForm"><input id="amQ" type="search" value="${esc(m.romaji||m.title)}" aria-label="Search the stream catalog" autocomplete="off"><button class="btn" type="submit">Search</button><button class="btn g" id="amRetry" type="button">${ic("refresh")} Retry</button></form>
  <div class="srv-list" id="amRes" style="margin-top:14px"></div>`;
  const res=$("#amRes");
- $("#amRetry").onclick=()=>{memo.delete("am:v2:"+id);animeWatch(id,m,token)};
+ $("#amRetry").onclick=()=>{memo.delete("am:v3:"+id);animeWatch(id,m,token)};
  $("#amForm").onsubmit=async ev=>{
   ev.preventDefault();const q=$("#amQ").value.trim();if(!q)return;res.innerHTML='<span class="mu"><span class="spin"></span> Searching…</span>';
   const lists=await Promise.all(["series","movie"].map(k=>cineJSON(`/catalog/${k}/top/search=${encodeURIComponent(q)}.json`).then(j=>(j?.metas||[]).filter(x=>IMDB_ID.test(x.id||"")).slice(0,8).map(x=>({...x,kind:k}))).catch(()=>null)));
@@ -462,7 +489,7 @@ function animeNoMatch(id,m,token,offline){
    const map=await cineBuild(b.dataset.id,b.dataset.k);
    if(!map?.tmdb){res.insertAdjacentHTML("afterbegin",'<span class="mu" style="flex-basis:100%">That entry has no stream id. Pick another one.</span>');b.disabled=false;return}
    try{localStorage.setItem(AM_KEY(id),JSON.stringify(map))}catch{}
-   memo.delete("am:v2:"+id);animeWatch(id,m,token);
+   memo.delete("am:v3:"+id);animeWatch(id,m,token);
   }catch{b.disabled=false}
  };
  $("#amForm").requestSubmit();
@@ -505,41 +532,44 @@ async function animeWatch(id,m,token){
  }
  const KEY="nyra:ep:"+id,SEEN="nyra:seen:"+id,saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}})();
  let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem(SEEN))||[])}catch{}
- const seasonNums=Object.keys(map.seasons).map(Number).sort((a,b)=>a-b);if(!seasonNums.length)seasonNums.push(1);
- const S={s:seasonNums.includes(saved.s)?saved.s:(seasonNums.includes(seasonOf(m))?seasonOf(m):seasonNums[0]),e:saved.e||1,r:0};
- const srv=ANIME_SERVERS[0],epCount=s=>map.seasons[s]||m.eps||24,RANGE=50;
- const absN=(s,e)=>e; // AniList canonical numbering for long-running titles
+ const srv=ANIME_SERVERS[0],total=Math.max(1,airedCount(m,map)),RANGE=50;
+ const season=map.season||seasonOf(m),nums=Object.keys(map.seasons);
+ const MODES=["one","split","abs"],NAMES={one:"single season",split:"restarts each season",abs:"continues across seasons"},MKEY="nyra:num:"+id;
+ let mode="";try{mode=localStorage.getItem(MKEY)||""}catch{}
+ if(!MODES.includes(mode))mode=total>100&&nums.length>1?"split":"one";
+ const S={e:Math.min(Math.max(Number(saved.e)||1,1),total),r:0};
  app.innerHTML=`<a class="back" href="#/anime/${id}">${ic("arrow")} ${esc(m.title)}</a>
  <div class="ap-watch-head"><div><h2>${esc(m.title)}</h2><div class="ep-now" id="aLbl"></div></div><div class="ap-player-actions"><button class="btn g" id="aReload" type="button">${ic("refresh")}</button><button class="btn" id="aFs" type="button">${ic("full")} Fullscreen</button></div></div>
  <div class="ap-player-wrap" id="aWrap"></div>
  <div class="ep-nav"><button class="btn g" id="aPrev" type="button">${ic("left")} Prev</button><span class="ep-src"><i></i>${esc(srv.label)}</span><button class="btn" id="aNext" type="button">Next ${ic("right")}</button></div>
- <section class="ep-panel"><div class="ep-head"><b>Episodes</b><span class="mu" id="aCount"></span></div><div class="ep-seasons" id="aSeasons"></div><div class="ep-ranges" id="aRanges"></div><div class="ep-grid" id="aGrid"></div></section>`;
+ ${String(map.tmdb)!==OP_TMDB&&nums.length>1?'<button class="btn g" id="aMode" type="button"></button>':""}
+ <section class="ep-panel"><div class="ep-head"><b>Episodes</b><span class="mu" id="aCount"></span></div><div class="ep-ranges" id="aRanges"></div><div class="ep-grid" id="aGrid"></div></section>`;
  const wrap=$("#aWrap");
  const drawList=()=>{
-  const n=epCount(S.s),pages=Math.ceil(n/RANGE);S.r=Math.min(S.r,pages-1);
-  $("#aCount").textContent=`${n} episode${n===1?"":"s"}`;
-  $("#aSeasons").innerHTML=seasonNums.length>1?seasonNums.map(s=>`<button type="button" class="${s===S.s?"on":""}" data-s="${s}">Season ${s}</button>`).join(""):"";
-  $("#aRanges").innerHTML=pages>1?Array.from({length:pages},(_,p)=>`<button type="button" class="${p===S.r?"on":""}" data-r="${p}">${absN(S.s,p*RANGE+1)}–${absN(S.s,Math.min(n,(p+1)*RANGE))}</button>`).join(""):"";
-  const a=S.r*RANGE+1,b=Math.min(n,a+RANGE-1);let h="";
-  for(let e=a;e<=b;e++)h+=`<button type="button" class="ep-tile${e===S.e?" on":""}${seen.has(S.s+"-"+e)?" seen":""}" data-e="${e}" aria-label="Episode ${absN(S.s,e)}">${absN(S.s,e)}</button>`;
+  const pages=Math.ceil(total/RANGE);S.r=Math.min(S.r,pages-1);
+  $("#aCount").textContent=`${total} episode${total===1?"":"s"}`;
+  $("#aRanges").innerHTML=pages>1?Array.from({length:pages},(_,p)=>`<button type="button" class="${p===S.r?"on":""}" data-r="${p}">${p*RANGE+1}–${Math.min(total,(p+1)*RANGE)}</button>`).join(""):"";
+  let h="";
+  for(let e=S.r*RANGE+1;e<=Math.min(total,(S.r+1)*RANGE);e++)h+=`<button type="button" class="ep-tile${e===S.e?" on":""}${seen.has("n"+e)?" seen":""}" data-e="${e}" aria-label="Episode ${e}">${e}</button>`;
   $("#aGrid").innerHTML=h;
  };
  const render=()=>{
-  if(S.e>epCount(S.s))S.e=1;S.r=Math.floor((S.e-1)/RANGE);
-  seen.add(S.s+"-"+S.e);
-  try{localStorage.setItem(KEY,JSON.stringify({s:S.s,e:S.e}));localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-2000)))}catch{}window.XLRes?.watching({cat:"anime",id,title:m.title,cover:m.cover,s:S.s,e:S.e});
-  $("#aLbl").textContent=`Episode ${S.e} of ${epCount(S.s)}`;
-  $("#aPrev").disabled=S.s===seasonNums[0]&&S.e<=1;
-  $("#aNext").disabled=S.s===seasonNums[seasonNums.length-1]&&S.e>=epCount(S.s);
+  S.r=Math.floor((S.e-1)/RANGE);seen.add("n"+S.e);
+  try{localStorage.setItem(KEY,JSON.stringify({e:S.e}));localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-2000)))}catch{}
+  window.XLRes?.watching({cat:"anime",id,title:m.title,cover:m.cover,s:1,e:S.e});
+  $("#aLbl").textContent=`Episode ${S.e} of ${total}`;
+  $("#aPrev").disabled=S.e<=1;$("#aNext").disabled=S.e>=total;
+  const mb=$("#aMode");if(mb)mb.textContent=`Wrong episode? Numbering: ${NAMES[mode]}`;
   drawList();
-  wrap.innerHTML=`<iframe class="ap-player" id="aFrame" title="${esc(m.title)} S${S.s}E${S.e}" src="${esc(srv.url(map.tmdb,S.s,S.e))}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="aLoad"><span class="spin"></span><span>Loading episode ${absN(S.s,S.e)}…</span></div>`;
+  const [s,e]=streamEp(mode,map,S.e,season);
+  wrap.innerHTML=`<iframe class="ap-player" id="aFrame" title="${esc(m.title)} episode ${S.e}" src="${esc(srv.url(map.tmdb,s,e))}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="aLoad"><span class="spin"></span><span>Loading episode ${S.e}…</span></div>`;
   $("#aFrame").addEventListener("load",()=>$("#aLoad")?.classList.add("is-loaded"),{once:true});
  };
- const step=d=>{let e=S.e+d,i=seasonNums.indexOf(S.s);if(e<1){if(i>0){S.s=seasonNums[i-1];e=epCount(S.s)}else e=1}else if(e>epCount(S.s)){if(i<seasonNums.length-1){S.s=seasonNums[i+1];e=1}else e=epCount(S.s)}S.e=e;render()};
- $("#aGrid").onclick=ev=>{const b=ev.target.closest("button[data-e]");if(b){S.e=Number(b.dataset.e);render();wrap.scrollIntoView({behavior:"smooth",block:"center"})}};
- $("#aSeasons").onclick=ev=>{const b=ev.target.closest("button[data-s]");if(b){S.s=Number(b.dataset.s);S.e=1;render()}};
+ const go=e=>{S.e=Math.min(Math.max(e,1),total);render()};
+ $("#aGrid").onclick=ev=>{const b=ev.target.closest("button[data-e]");if(b){go(Number(b.dataset.e));wrap.scrollIntoView({behavior:"smooth",block:"center"})}};
  $("#aRanges").onclick=ev=>{const b=ev.target.closest("button[data-r]");if(b){S.r=Number(b.dataset.r);drawList()}};
- $("#aPrev").onclick=()=>step(-1);$("#aNext").onclick=()=>step(1);
+ $("#aPrev").onclick=()=>go(S.e-1);$("#aNext").onclick=()=>go(S.e+1);
+ const mb=$("#aMode");if(mb)mb.onclick=()=>{mode=MODES[(MODES.indexOf(mode)+1)%MODES.length];try{localStorage.setItem(MKEY,mode)}catch{}render()};
  $("#aReload").onclick=render;
  $("#aFs").onclick=()=>{const f=$("#aFrame");(f?.requestFullscreen||f?.webkitRequestFullscreen)?.call(f)};
  render();

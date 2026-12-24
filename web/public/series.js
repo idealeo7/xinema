@@ -99,7 +99,9 @@ async function seriesView(rawId){
   const fi=flat.findIndex(x=>x.s===S.s&&x.e===S.e),can=d=>{let i=fi+d;while(flat[i]?.soon)i+=d;return !!flat[i]};
   $("#sPrev").disabled=!can(-1);$("#sNext").disabled=!can(1);
   epDraw("s",F);drawSrv();
-  const url=SERIES_SERVERS[S.srv].url(tmdb,imdb,S.s,S.e);
+  let us=S.s,ue=S.e;
+  if(String(tmdb)===OP_TMDB&&S.s>0){const n=flat.filter(x=>x.s>0).findIndex(x=>x.s===S.s&&x.e===S.e)+1;if(n>0){us=opSeason(n);ue=n}}
+  const url=SERIES_SERVERS[S.srv].url(tmdb,imdb,us,ue);
   clearTimeout(ft);
   if(!url){wrap.innerHTML='<div class="empty">No stream is available for this title.</div>';return}
   wrap.innerHTML=`<iframe class="ap-player" id="sFrame" title="${esc(title)} S${S.s}E${S.e}" src="${esc(url)}" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="ap-player-loading" id="sLoad"><span class="spin"></span><span>Loading episode ${nOf()}…</span><small>If it stays blank, tap Reload.</small></div>`;
