@@ -515,7 +515,7 @@ function epDraw(p,F){
 /* move d episodes from the current one, skipping unaired ones; returns true if moved */
 function epStep(F,d){const {flat,S}=F;let i=flat.findIndex(x=>x.s===S.s&&x.e===S.e)+d;while(flat[i]?.soon)i+=d;const x=flat[i];if(!x)return false;S.s=x.s;S.e=x.e;if(S.v!=="all")S.v=x.s;return true}
 function epWire(p,F,render,wrap){
- $(`#${p}Grid`).onclick=ev=>{const b=ev.target.closest("button[data-e]");if(b&&!b.disabled){F.S.s=Number(b.dataset.s);F.S.e=Number(b.dataset.e);if(F.S.v!=="all")F.S.v=F.S.s;render();wrap.scrollIntoView({behavior:"smooth",block:"center"})}};
+ $(`#${p}Grid`).onclick=ev=>{const b=ev.target.closest("button[data-e]");if(b&&!b.disabled){F.S.s=Number(b.dataset.s);F.S.e=Number(b.dataset.e);if(F.S.v!=="all")F.S.v=F.S.s;render();wrap.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})}};
  $(`#${p}Seasons`).onclick=ev=>{const b=ev.target.closest("button[data-s]");if(!b)return;const v=b.dataset.s==="all"?"all":Number(b.dataset.s);F.S.v=v;F.S.r=0;if(v==="all"){epFocus(F);epDraw(p,F)}else{const x=F.flat.find(y=>y.s===v&&!y.soon)||F.flat.find(y=>y.s===v);if(x){F.S.s=x.s;F.S.e=x.e}render()}};
  $(`#${p}Ranges`).onclick=ev=>{const b=ev.target.closest("button[data-r]");if(b){F.S.r=Number(b.dataset.r);epDraw(p,F)}};
 }
@@ -566,7 +566,7 @@ async function animeWatch(id,m,token){
   $("#aFrame").addEventListener("load",()=>$("#aLoad")?.classList.add("is-loaded"),{once:true});
  };
  const go=e=>{S.e=Math.min(Math.max(e,1),total);render()};
- $("#aGrid").onclick=ev=>{const b=ev.target.closest("button[data-e]");if(b){go(Number(b.dataset.e));wrap.scrollIntoView({behavior:"smooth",block:"center"})}};
+ $("#aGrid").onclick=ev=>{const b=ev.target.closest("button[data-e]");if(b){go(Number(b.dataset.e));wrap.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"center"})}};
  $("#aRanges").onclick=ev=>{const b=ev.target.closest("button[data-r]");if(b){S.r=Number(b.dataset.r);drawList()}};
  $("#aPrev").onclick=()=>go(S.e-1);$("#aNext").onclick=()=>go(S.e+1);
  const mb=$("#aMode");if(mb)mb.onclick=()=>{mode=MODES[(MODES.indexOf(mode)+1)%MODES.length];try{localStorage.setItem(MKEY,mode)}catch{}render()};

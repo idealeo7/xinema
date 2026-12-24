@@ -64,7 +64,8 @@ function initHero(root){
  const hs=root?.querySelector?.(".hs");if(!hs)return;
  const sl=[...hs.querySelectorAll(".hs-slide")],dots=[...hs.querySelectorAll(".hs-dot")],stage=hs.querySelector(".hs-stage"),n=sl.length;
  let i=0;
- const go=k=>{
+ const go=(k,kbd=false)=>{
+  hs.classList.toggle("kbd",kbd);
   i=(k+n)%n;
   sl.forEach((s,j)=>{const d=(j-i+n)%n;s.dataset.pos=j===i?"on":d===1?"next":d===n-1?"prev":"far";s.inert=j!==i;s.setAttribute("aria-hidden",j!==i?"true":"false")});
   dots.forEach((d,j)=>{d.classList.toggle("on",j===i);d.classList.toggle("done",j<i);d.setAttribute("aria-selected",j===i?"true":"false")});
@@ -75,7 +76,7 @@ function initHero(root){
  hs.addEventListener("animationend",e=>{if(e.animationName==="hs-prog"&&hs.isConnected)go(i+1)});
  hs.querySelector(".prev").onclick=()=>go(i-1);hs.querySelector(".next").onclick=()=>go(i+1);
  dots.forEach(d=>d.onclick=()=>go(Number(d.dataset.i)));
- hs.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(i+1);else if(e.key==="ArrowLeft")go(i-1)});
+ hs.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(i+1,true);else if(e.key==="ArrowLeft")go(i-1,true)});
  hs.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")hs.classList.add("paused")});
  hs.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){hs.classList.remove("paused");hs.style.setProperty("--px",0);hs.style.setProperty("--py",0)}});
  hs.addEventListener("focusin",()=>hs.classList.add("paused"));hs.addEventListener("focusout",()=>hs.classList.remove("paused"));
@@ -86,7 +87,7 @@ function initHero(root){
  const release=e=>{if(!down)return;down=false;if(e.pointerType!=="mouse")hs.classList.remove("paused");
   if(axis!=="x")return;
   const fresh=e.timeStamp-lt<100,aim=dx+(fresh?v*180:0),w=stage.clientWidth||1,turn=e.type==="pointerup"&&n>1&&Math.abs(aim)>Math.min(w*.3,160);
-  stage.offsetWidth;clear();if(turn)go(i+(aim<0?1:-1));};
+  hs.classList.remove("kbd");stage.offsetWidth;clear();if(turn)go(i+(aim<0?1:-1));};
  stage.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse"&&e.button!==0)return;sx=lx=e.clientX;sy=e.clientY;lt=e.timeStamp;down=true;moved=false;axis="";dx=v=0;if(e.pointerType!=="mouse")hs.classList.add("paused")});
  stage.addEventListener("pointermove",e=>{if(!down)return;
   if(e.pointerType==="mouse"&&!(e.buttons&1)){release(e);return}
