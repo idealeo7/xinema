@@ -3,7 +3,7 @@
 (()=>{
 const KEY="xl:welcome",BUILD=String(window.XL_BUILD||""),INSTA="https://www.instagram.com/haisam.munir";
 try{if(localStorage.getItem(KEY)===BUILD)return}catch{return}
-const NEW=["Liquid glass buttons with a real light edge","Liquid glass and Pure refraction settings in dropdowns","Smoother glass edges, with a rim light you can tune","The What's new card now shows after every update"];
+const NEW=["Update button now downloads the Windows installer on PC","Phone layout: wider gutters, bigger touch targets, clearer rails","Liquid glass buttons skip overlays so the card stays readable","Smoother glass edges, with a rim light you can tune"];
 function show(){
  // Wait for the launch splash, and never stack on the update notice.
  if(document.getElementById("boot")||document.getElementById("xl-upd"))return setTimeout(show,300);

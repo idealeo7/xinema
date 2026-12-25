@@ -67,8 +67,13 @@ function build(el){
 function bend(o,k){o.d.forEach((m,i)=>m.setAttribute("scale",(o.base*o.sp[i]*k).toFixed(1)))}
 const ro=new ResizeObserver(es=>es.forEach(e=>{if(live.has(e.target))build(e.target)}));
 function drop(el){const o=live.get(el);if(!o)return;o.f.remove();live.delete(el);el.style.backdropFilter="";ro.unobserve(el)}
+/* A lens inside another backdrop-filter element (a blurred card or overlay) has no backdrop to bend: the Backdrop Root Trap.
+   Those buttons keep the plain outlined look instead. */
+function trapped(el){for(let p=el.parentElement;p;p=p.parentElement){const bf=getComputedStyle(p).backdropFilter;if(bf&&bf!=="none")return true}return false}
 function attach(el){
  if(calm.matches){drop(el);return}
+ if(trapped(el)){drop(el);el.dataset.trap="1";return}
+ delete el.dataset.trap;
  build(el);ro.observe(el);
  if(el.dataset.lg)return;el.dataset.lg="1";
  el.addEventListener("pointerenter",()=>{const o=live.get(el);if(o&&!still.matches)bend(o,1.3)});

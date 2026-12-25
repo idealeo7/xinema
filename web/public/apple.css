@@ -29,12 +29,13 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sys
 
 /* Tier 2: Pure refraction buttons. Completely clear: no tint, frost, border, highlight or shadow.
    glass.js bends the backdrop at the rim, and that is the only thing that shows the button's shape. */
-html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled){color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.75);border:0;background:none;box-shadow:none;
+html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled):not([data-trap]){color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.75);border:0;background:none;box-shadow:none;
  transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
-html.refr .btn:not(:disabled):hover,html.lg:not(.fill) .btn:not(:disabled):hover{background:none;box-shadow:none}
-html.refr .btn:not(:disabled):active,html.lg:not(.fill) .btn:not(:disabled):active{transform:scale(.96);box-shadow:none;transition-duration:.1s}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface-elevated,#1c1c20);border:1px solid var(--border-strong,#fff6)}}
-@media(prefers-reduced-motion:reduce){html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled){transition:none}}
+html.refr .btn:not(:disabled):hover,html.lg:not(.fill) .btn:not(:disabled):not([data-trap]):hover{background:none;box-shadow:none}
+html.lg:not(.fill) .btn:not(:disabled):not([data-trap]):hover{transform:scale(1.03)}
+html.refr .btn:not(:disabled):active,html.lg:not(.fill) .btn:not(:disabled):not([data-trap]):active{transform:scale(.96);box-shadow:none;transition-duration:.1s}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled):not([data-trap]){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface-elevated,#1c1c20);border:1px solid var(--border-strong,#fff6)}}
+@media(prefers-reduced-motion:reduce){html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled):not([data-trap]){transition:none}}
 
 /* Liquid glass and refraction settings: a dropdown under each switch on the Style tab */
 .glass-dd{margin:-4px 0 14px}
@@ -45,6 +46,19 @@ html.refr .btn:not(:disabled):active,html.lg:not(.fill) .btn:not(:disabled):acti
 .gl-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:6px 0;font-size:14px;color:var(--mu)}
 .gl-row input{grid-column:1/-1;width:100%;accent-color:var(--ac)}
 .gl-row output{font-variant-numeric:tabular-nums}
+
+/* Phone layout (APK and narrow windows). Modelled on the streaming-app pattern: full-width 16px gutters, a compact top bar with the wordmark,
+   a bottom bar sized for thumbs, rails that show about 2.5 posters so the next one is clearly scrollable, and 44px touch targets. */
+@media(max-width:600px){
+ html,body{font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
+ main{padding:14px 16px calc(96px + env(safe-area-inset-bottom))}
+ #top{margin:calc(6px + env(safe-area-inset-top)) 10px 0;width:auto;max-width:none;min-height:52px;padding:6px 8px 6px 10px;gap:8px}
+ .logo .wm{display:inline-flex;font-size:15px}
+ #tabs{left:10px;right:10px;transform:none;width:auto;bottom:calc(10px + env(safe-area-inset-bottom));padding:5px}
+ .btn{min-height:44px}
+ .card{flex:0 0 min(38vw,150px)}
+ .t10-item{--cw:min(38vw,150px)}
+}
 
 /* Small loader: the main moon-and-rings animation, scaled to a text line */
 .ml-mini{display:inline-block;flex:none;width:64px;height:64px;position:relative;vertical-align:middle;margin:-8px 0}

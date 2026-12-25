@@ -1,6 +1,6 @@
 /* In-app update notice: on launch, compare this build with the newest GitHub release and offer the download. */
 (()=>{
-const REPO="idealeo7/x-lunar",PC=!!window.ipc,APK=`https://github.com/${REPO}/releases/latest/download/${PC?"Xinema-Setup.exe":"Xinema-android.apk"}`,DKEY="xl-upd-dismissed";
+const REPO="idealeo7/xinema",PC=!/Android/i.test(navigator.userAgent),APK=`https://github.com/${REPO}/releases/latest/download/${PC?"Xinema-Setup.exe":"Xinema-android.apk"}`,DKEY="xl-upd-dismissed";
 const cur=Number(window.XL_BUILD)||0;
 const num=t=>{const m=/(\d+)\s*$/.exec(t||"");return m?+m[1]:0};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
