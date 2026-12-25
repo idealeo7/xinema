@@ -66,7 +66,7 @@ let calSeq=0;
 window.calendarView=async()=>{
  const my=++calSeq;
  const app=document.getElementById("app");
- app.innerHTML=`<h2>Simulcast calendar</h2><p class="xl-note">Upcoming episodes for popular series, next 14 days.</p><div id="calList"><span class="inline-loader"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span> Loading…</span></div>`;
+ app.innerHTML=`<h2>Simulcast calendar</h2><p class="xl-note">Upcoming episodes for popular series, next 14 days.</p><div id="calList"><span class="inline-loader"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"><span class="ml-logo"><img src="icons/icon.png" alt=""></span></span></span></span> Loading…</span></div>`;
  let shows=[];try{shows=await seriesCatalog("top")}catch{}
  const pool=shows.slice(0,40),rows=[];let i=0;
  const now=Date.now(),lim=now+14*DAY;

@@ -1,6 +1,6 @@
-const V="xlunar-b19";
+const V="xlunar-b22";
 const DATA=V+"-data";
-const SHELL=["./","index.html","styles.css","fx.css","apple.css","home.js","movies.js","series.js","app.js","fx.js","fx2.js","resume.js","tabhero.js","orbit.js","features.js","motion.js","extras.js","version.js","update.js","manifest.webmanifest","icons/icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/maskable-192.png","icons/apple-touch-180.png"];
+const SHELL=["./","index.html","styles.css","fx.css","apple.css","rate.css","neu.css","home.js","movies.js","series.js","app.js","rate.js","fx.js","fx2.js","resume.js","tabhero.js","orbit.js","features.js","motion.js","extras.js","version.js","update.js","manifest.webmanifest","icons/icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/maskable-192.png","icons/apple-touch-180.png"];
 const CACHE_JSON=/(^|\.)(strem\.io|mymemory\.translated\.net|anyplay\.stream|tmdb\.org)$/i;
 const MAX_DATA_ENTRIES=120;
 const IMG=V+"-img",MAX_IMG=400;

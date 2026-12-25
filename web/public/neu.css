@@ -1,0 +1,85 @@
+/* Neu soft-UI layer: the default look. Loaded last.
+   Single-light physics: one light at 315 degrees, so highlights sit top-left and shadows bottom-right.
+   Raised = convex (buttons, cards, bars, toggle knobs). Carved = pressed (inputs, tracks, active tabs, chips).
+   One surface token (--neu-surface) drives every surface. Switch "Classic outlined look" in Settings > Style to turn it off.
+   Pure liquid glass and refraction buttons, and Filled buttons, keep their own look when switched on. */
+
+:root{
+ --neu-surface:#262c38;
+ --neu-well:#1f2530;
+ --neu-light:#ffffff1c;
+ --neu-shade:#07090ecc;
+ --neu-raise:-8px -8px 18px var(--neu-light),8px 8px 18px var(--neu-shade);
+ --neu-raise-s:-5px -5px 11px var(--neu-light),5px 5px 11px var(--neu-shade);
+ --neu-carve:inset 6px 6px 12px var(--neu-shade),inset -6px -6px 12px var(--neu-light);
+ --neu-carve-s:inset 3px 3px 7px var(--neu-shade),inset -3px -3px 7px var(--neu-light);
+}
+
+/* ---------- surfaces and tokens ---------- */
+html:not(.classic){--bg:var(--neu-surface);--sf:var(--neu-surface);--el:var(--neu-well);--bd:#ffffff0d;--surface-elevated:var(--neu-surface);--border-strong:#ffffff1f}
+html:not(.classic) body{background:var(--neu-surface)}
+html:not(.classic) .row,html:not(.classic) .t10-row,html:not(.classic) .xr-fr-row{padding:14px 8px 26px}
+
+/* ---------- header and bottom bar (raised; the glass option keeps its own look) ---------- */
+html:not(.classic):not(.lg) #top,html:not(.classic):not(.lg) #tabs{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise)}
+html:not(.classic):not(.lg) #tabs a{background:transparent;border:0;box-shadow:none;color:var(--mu)}
+html:not(.classic):not(.lg) #tabs a.on{background:var(--neu-surface);border:0;box-shadow:var(--neu-carve-s);color:var(--fg)}
+html:not(.classic) #sf{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise)}
+html:not(.classic) #q{background:var(--neu-well);border:0;box-shadow:var(--neu-carve)}
+html:not(.classic) .sbtn{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise-s)}
+html:not(.classic) .sbtn[aria-expanded="true"]{box-shadow:var(--neu-carve-s);color:var(--ac)}
+html:not(.classic):not(.lg) .hs-nav{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise)}
+
+/* ---------- buttons (raised, press into the surface; ghost buttons are flat) ---------- */
+html:not(.classic):not(.refr):not(.fill) .btn{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise-s);color:var(--fg)}
+html:not(.classic):not(.refr):not(.fill) .btn:not(:disabled):hover{box-shadow:var(--neu-raise)}
+html:not(.classic):not(.refr):not(.fill) .btn:not(:disabled):active{box-shadow:var(--neu-carve-s)}
+html:not(.classic):not(.refr):not(.fill) .btn.g{background:var(--neu-surface);box-shadow:none;color:var(--fg)}
+html:not(.classic):not(.refr):not(.fill) .btn.g:not(:disabled):hover{box-shadow:var(--neu-raise-s)}
+html:not(.classic):not(.refr):not(.fill) .btn:disabled{box-shadow:var(--neu-carve-s);opacity:.5}
+
+/* ---------- chips and segmented tabs (raised; the selected one is pressed in) ---------- */
+html:not(.classic):not(.fill) .chips a,html:not(.classic):not(.fill) .chips button,html:not(.classic):not(.fill) .ep-seasons button,html:not(.classic):not(.fill) .ep-ranges button,html:not(.classic):not(.fill) .seg a{border:0;background:var(--neu-surface);box-shadow:var(--neu-raise-s);color:var(--mu)}
+html:not(.classic):not(.fill) .chips a.on,html:not(.classic):not(.fill) .chips button.on,html:not(.classic):not(.fill) .ep-seasons button.on,html:not(.classic):not(.fill) .ep-ranges button.on,html:not(.classic):not(.fill) .seg a.on{border:0;background:var(--neu-surface);box-shadow:var(--neu-carve-s);color:var(--ac);font-weight:700}
+html:not(.classic) .xr-scope,html:not(.classic) .xr-seg{background:var(--neu-well);border:0;box-shadow:var(--neu-carve-s)}
+html:not(.classic) .xr-scope button,html:not(.classic) .xr-seg button{background:transparent;color:var(--mu)}
+html:not(.classic) .xr-scope button.on,html:not(.classic) .xr-seg button.on{background:var(--neu-surface);color:var(--ac);box-shadow:var(--neu-raise-s)}
+html:not(.classic) .xr-chk{background:var(--neu-well);border:0;box-shadow:var(--neu-carve-s)}
+
+/* ---------- posters and cards ---------- */
+html:not(.classic) .pw{border:0;background:var(--neu-well);box-shadow:var(--neu-raise-s)}
+html:not(.classic) .card:hover .pw{border-color:transparent;box-shadow:var(--neu-raise)}
+html:not(.classic) .det .ph{border:0;box-shadow:var(--neu-raise)}
+html:not(.classic) .t10-item .rk{color:var(--ac)}
+html:not(.classic) .xr-fc img,html:not(.classic) .xr-fc .ph{border:0;box-shadow:var(--neu-raise-s)}
+
+/* ---------- panels: settings cards, rating, pick, rankings rows ---------- */
+html:not(.classic) .set-card,html:not(.classic) .pick-card,html:not(.classic) .xr,html:not(.classic) .translation-box,html:not(.classic) .srv-panel,html:not(.classic) .xl-bar,html:not(.classic) .preview-card,html:not(.classic) .set-card.about{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise)}
+html:not(.classic) .rk-item,html:not(.classic) .xr-item,html:not(.classic) .xr-pick{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise-s)}
+html:not(.classic) .xr-tile{border:0;background:var(--neu-surface);box-shadow:var(--neu-raise-s)}
+html:not(.classic) .xr-tile.open{box-shadow:var(--neu-carve-s)}
+html:not(.classic) .xr-pick button.clr{background:var(--neu-well);box-shadow:var(--neu-carve-s);color:var(--fg)}
+html:not(.classic) .saved-empty{border:0;background:var(--neu-well);box-shadow:var(--neu-carve)}
+html:not(.classic) .rk-link{border:0;background:var(--neu-surface);box-shadow:var(--neu-raise-s)}
+
+/* ---------- menu tiles in Settings ---------- */
+html:not(.classic) .set-menu-btn{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise);color:var(--fg)}
+html:not(.classic) .set-menu-btn:hover{border-color:transparent;box-shadow:var(--neu-raise)}
+html:not(.classic) .set-menu-btn:active{box-shadow:var(--neu-carve)}
+html:not(.classic) .sm-ic{background:var(--neu-surface);box-shadow:var(--neu-carve-s)}
+
+/* ---------- wells: inputs, selects, tracks ---------- */
+html:not(.classic) .xr-sel,html:not(.classic) .pk-filter .xr-sel{background-color:var(--neu-well);border:0;box-shadow:var(--neu-carve-s)}
+html:not(.classic) .xr-sel option{background:var(--neu-surface)}
+html:not(.classic) .set-card input[type=color]{border:0;box-shadow:var(--neu-raise-s)}
+html:not(.classic) .swatch{border:0;background:var(--neu-surface);box-shadow:var(--neu-raise-s)}
+html:not(.classic) .swatch.on{box-shadow:var(--neu-carve-s)}
+html:not(.classic) .switch span{background:var(--neu-well);border:0;box-shadow:var(--neu-carve-s)}
+html:not(.classic) .switch input:checked+span{background:color-mix(in srgb,var(--b1) 34%,var(--neu-well));border:0}
+html:not(.classic) .switch span:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--neu-surface);box-shadow:var(--neu-raise-s);transition:left .2s var(--ease-apple-out)}
+html:not(.classic) .xr input[type=range]{box-shadow:var(--neu-carve-s);height:10px}
+html:not(.classic) .xr input[type=range]::-webkit-slider-thumb{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise-s)}
+html:not(.classic) .xr input[type=range]::-moz-range-thumb{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise-s)}
+
+/* ---------- focus stays visible on raised surfaces ---------- */
+html:not(.classic) :focus-visible{outline:2px solid var(--ac);outline-offset:3px}

@@ -136,15 +136,25 @@ function pickInner(p){
   <div class="pk-body"><span class="pill">${kindName(c).toUpperCase()} · ${esc(p.why)}</span><h3>${esc(c.title)}</h3><p class="mu">${esc(meta)}</p>
   <div class="pk-act"><a class="btn" href="${esc(href)}">${ic("play")} Open</a><button class="btn g pk-roll" type="button">${ic("dice")} Roll again</button></div></div>`;
 }
-const pickHTML=pool=>pool?.length?`<section class="pick" aria-label="Tonight's pick"><h2>Tonight's pick</h2><div class="pick-card">${pickInner(pool[dayNum()%pool.length])}</div></section>`:"";
+/* Kind filter for the shuffle: All, Anime, Movies or Series. Counts are shown and empty kinds are disabled. */
+const PK_KINDS=[["all","All"],["anime","Anime"],["movie","Movies"],["series","Series"]];
+const pkGroup=(pool,k)=>k==="all"?pool:pool.filter(p=>p.c.cat===k);
+const pickHTML=pool=>{
+ if(!pool?.length)return"";
+ const opts=PK_KINDS.map(([k,t])=>{const n=pkGroup(pool,k).length;return `<option value="${k}"${n?"":" disabled"}>${t}${k==="all"?"":` (${n})`}</option>`}).join("");
+ return `<section class="pick" aria-label="Tonight's pick"><div class="pk-head"><h2>Tonight's pick</h2><label class="pk-filter"><span class="sr-only">Pick from</span><select id="pkKind">${opts}</select></label></div><div class="pick-card">${pickInner(pool[dayNum()%pool.length])}</div></section>`;
+};
 function initPick(root,pool){
- const card=root?.querySelector?.(".pick-card");if(!card||!pool?.length)return;
- let cur=dayNum()%pool.length,busy=false;
+ const card=root?.querySelector?.(".pick-card"),sel=root?.querySelector?.("#pkKind");if(!card||!pool?.length)return;
+ let list=pool,cur=dayNum()%list.length,busy=false;
+ /* Switching kind shows that kind's pick for today; "Roll again" then draws from the same kind. */
+ const setKind=k=>{const g=pkGroup(pool,k);if(!g.length)return;list=g;cur=dayNum()%list.length;card.classList.remove("flip");card.innerHTML=pickInner(list[cur])};
+ if(sel)sel.onchange=()=>setKind(sel.value);
  card.addEventListener("click",e=>{
-  if(!e.target.closest(".pk-roll")||busy)return;busy=true;
-  let k;do{k=Math.floor(Math.random()*pool.length)}while(pool.length>1&&k===cur);cur=k;
+  if(!e.target.closest(".pk-roll")||busy||!list.length)return;busy=true;
+  let k;do{k=Math.floor(Math.random()*list.length)}while(list.length>1&&k===cur);cur=k;
   card.classList.add("flip");
-  setTimeout(()=>{card.innerHTML=pickInner(pool[cur])},285);
+  setTimeout(()=>{if(list[cur])card.innerHTML=pickInner(list[cur])},285);
   setTimeout(()=>{card.classList.remove("flip");busy=false;try{document.dispatchEvent(new CustomEvent("xl:roll"))}catch{}},620);
  });
 }

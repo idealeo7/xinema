@@ -236,7 +236,8 @@ html.no3d .brand .wm.big{transform:none}
 .xu-notes{margin:0;font-size:14px;line-height:1.45}.xu-acts{display:flex;gap:10px;flex-wrap:wrap}.xu-acts .btn{flex:1 1 140px;justify-content:center;text-align:center}
 
 /* ---- Xinema loader: silver moon with the orbiting rings kept ---- */
-.ml-scene .ml-moon{background:radial-gradient(circle at 32% 28%,#1b1d27 0,#0b0b11 72%)!important;box-shadow:inset -10px -12px 22px #000a,0 0 36px -4px #d7dbe455,0 0 90px -12px #8b92a055!important}
+.ml-scene .ml-moon{background:radial-gradient(circle at 32% 28%,#fff 0,#e9ecf2 36%,#aab1bf 74%,#7d8493 100%)!important;box-shadow:inset -10px -12px 22px #0004,0 0 36px -4px #ffffff66,0 0 90px -12px #ffffff40!important}
+#boot .ml-scene .ml-moon{background:radial-gradient(circle at 32% 28%,#1b1d27 0,#0b0b11 72%)!important;box-shadow:inset -10px -12px 22px #000a,0 0 36px -4px #d7dbe455,0 0 90px -12px #8b92a055!important}
 .ml-scene .ml-ring{--rc:#d7dbe4!important}
 .ml-scene .ml-ring.r2{--rc:#8b92a0!important}
 .ml-scene .ml-ring.r3{--rc:#ffffff!important}

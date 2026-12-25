@@ -139,10 +139,10 @@ const THEME_KEY="moon:theme",HEX=/^#[0-9a-f]{6}$/i;
 const PRESETS=[["White","#ffffff","#cfd5e3"],["Gold","#f59e0b","#fde047"],["Violet","#7c5cff","#22d3ee"],["Ocean","#2563eb","#06b6d4"],["Sunset","#f97316","#ec4899"],["Emerald","#10b981","#84cc16"],["Rose","#f43f5e","#a855f7"],["Crimson","#dc2626","#f97316"],["Mono","#64748b","#e2e8f0"]];
 const SOLIDS=[["White","#ffffff"],["Gold","#fde047"],["Cyan","#22d3ee"],["Violet","#a78bfa"],["Pink","#f472b6"],["Green","#4ade80"],["Orange","#fb923c"],["Red","#f87171"]];
 const INFOS=[["Default","#9a9ab0"],["Soft white","#d4d4e0"],["Silver","#b8c0cc"],["Warm","#c9b79c"],["Cool","#8fb4d9"],["Mint","#8fd1b4"],["Rose","#d9a0b5"],["Dim","#6f6f85"]];
-const THEME_DEFAULT={a:"#ffffff",b:"#cfd5e3",ac:"#ffffff",mu:"#9a9ab0",glass:false,fill:false,glow:false};
-const themeGet=()=>{try{const t={...THEME_DEFAULT,...JSON.parse(localStorage.getItem(THEME_KEY))},h=(k)=>HEX.test(t[k])?t[k]:THEME_DEFAULT[k];return{a:h("a"),b:h("b"),ac:h("ac"),mu:h("mu"),glass:t.glass===true,fill:t.fill===true,glow:t.glow===true}}catch{return{...THEME_DEFAULT}}};
+const THEME_DEFAULT={a:"#ffffff",b:"#cfd5e3",ac:"#ffffff",mu:"#9a9ab0",glass:false,refr:false,classic:false,fill:false,glow:false};
+const themeGet=()=>{try{const t={...THEME_DEFAULT,...JSON.parse(localStorage.getItem(THEME_KEY))},h=(k)=>HEX.test(t[k])?t[k]:THEME_DEFAULT[k];return{a:h("a"),b:h("b"),ac:h("ac"),mu:h("mu"),glass:t.glass===true,fill:t.fill===true,glow:t.glow===true,refr:t.refr===true,classic:t.classic===true}}catch{return{...THEME_DEFAULT}}};
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
-function themeApply(t=themeGet()){const r=document.documentElement,st=r.style;st.setProperty("--bt",(lum(t.a)+lum(t.b))/2>.4?"#0a0a0f":"#ffffff");st.setProperty("--b1",t.a);st.setProperty("--b2",t.b);st.setProperty("--ac",t.ac);st.setProperty("--mu",t.mu);r.classList.toggle("lg",t.glass);r.classList.toggle("fill",t.fill);r.classList.toggle("glow",t.glow)}
+function themeApply(t=themeGet()){const r=document.documentElement,st=r.style;st.setProperty("--bt",(lum(t.a)+lum(t.b))/2>.4?"#0a0a0f":"#ffffff");st.setProperty("--b1",t.a);st.setProperty("--b2",t.b);st.setProperty("--ac",t.ac);st.setProperty("--mu",t.mu);r.classList.toggle("lg",t.glass);r.classList.toggle("fill",t.fill);r.classList.toggle("glow",t.glow);r.classList.toggle("refr",t.refr);r.classList.toggle("classic",t.classic)}
 function themeSet(p){const t={...themeGet(),...p};try{localStorage.setItem(THEME_KEY,JSON.stringify(t))}catch{}themeApply(t);return t}
 themeApply();
 /* ---------- views ---------- */
@@ -165,14 +165,14 @@ async function home(){
  const slot=(k,h)=>{if(stale(token))return;if(!built){built=true;app.innerHTML=`<div class="brand"><span class="wm big" aria-label="${APP_NAME}"><b class="x">X</b><i class="d"></i><span class="l">INEMA</span></span><p>Anime <i></i> Movies <i></i> Series</p></div>`+ids.map(x=>x==="orbit"?'<div id="orbit-dash"></div>':`<div id="h-${x}"></div>`).join("")}const el=$("#h-"+k);if(el)el.innerHTML=h};
  const live=a=>(a||[]).filter(c=>c&&!c.soon);
  const cont=store.get().cont;
- const first=()=>{if(!ok&&cont.length)slot("cont",rowHTML("Continue",cont))};
+ const first=()=>{if(!ok&&cont.length)slot("cont",XLH.topRow("Continue",cont,"Resume"))};
  const jobs=[
   [browse("ANIME","POPULARITY_DESC",20),"ta",a=>XLH.topRow("Top 10 anime",live(a).slice(0,10),"Popular now")],
   [cineCatalog("popular",{}),"tm",a=>XLH.topRow("Top 10 movies",live(a).slice(0,10),"Popular now")],
   [seriesCatalog("popular",{}),"ts",a=>XLH.topRow("Top 10 series",live(a).slice(0,10),"Popular now")],
-  [browse("ANIME","POPULARITY_DESC",18,season()),"sa",a=>rowHTML("This season",a)],
-  [cineCatalog("top",{}),"rm",a=>rowHTML("Top rated movies",live(a).slice(0,18))],
-  [seriesCatalog("top",{}),"rs",a=>rowHTML("Top rated series",live(a).slice(0,18))]
+  [browse("ANIME","POPULARITY_DESC",18,season()),"sa",a=>XLH.topRow("This season",live(a).slice(0,10),"Popular now")],
+  [cineCatalog("top",{}),"rm",a=>XLH.topRow("Top rated movies",live(a).slice(0,10),"By score")],
+  [seriesCatalog("top",{}),"rs",a=>XLH.topRow("Top rated series",live(a).slice(0,10),"By score")]
  ];
  /* 1. Trending slideshow (its own request; the Jikan backup kicks in if AniList is down) */
  const heroP=XLH.slides().then(a=>{if(!a?.length||stale(token))return;first();ok++;slot("hero",XLH.heroHTML(a));XLH.initHero($("#h-hero"))}).catch(e=>{err=err||e});
@@ -185,7 +185,7 @@ async function home(){
  }).catch(()=>{});
  /* 4. Because you like...: recommendations from the last anime you started or saved */
  const last=[...cont,...store.get().saved].find(x=>x&&x.cat==="anime"&&x.id);
- const bywP=last?details(last.id).then(m=>{if(m.recs?.length)slot("byw",rowHTML(`Because you like ${esc(m.title)}`,m.recs))}).catch(()=>{}):Promise.resolve();
+ const bywP=last?details(last.id).then(m=>{if(m.recs?.length)slot("byw",XLH.topRow(`Because you like ${m.title}`,m.recs.slice(0,10),"Recommended"))}).catch(()=>{}):Promise.resolve();
  await Promise.all([heroP,...rowsP,pickP,bywP]);
  if(stale(token))return;
  if(!ok)throw err||new Error("Catalog unavailable after automatic retries");
@@ -201,9 +201,9 @@ async function searchView(q){
 async function detail(cat,id){
  const token=currentToken();loading();const m=await details(id);if(stale(token))return;const saved=store.has(cat,id),official=(m.links||[]).filter(x=>x?.url).slice(0,8),tid=trailerId(m);
  const soon=m.status==="NOT_YET_RELEASED",action=soon?`<button class="btn" type="button" disabled>${ic("moon")} Coming soon</button>`:`<a class="btn" href="#/watch/${id}">${ic("play")} Watch</a>`;
- app.innerHTML=`<div class="bn" style="--im:url('${esc(m.banner||m.cover||placeholderSVG)}')"></div><div class="det">${m.cover?safeImg(m.cover,"", "ph"):''}<div><h1 class="dt">${esc(m.title)}</h1><p class="mu">${esc([m.native,m.year,m.format,m.status,m.eps&&m.eps+" eps"].filter(Boolean).join(" · "))}</p><div class="tags">${m.genres.map(g=>`<span>${esc(g)}</span>`).join("")}</div>${action}<button class="btn g" id="sv">${saved?ic("check")+" Saved":"Save"}</button></div></div>${soon?soonBlock(m.date,"title"):""}<h2>About</h2><p style="white-space:pre-line;max-width:70ch" id="desc">${esc(m.desc)||"No description."}</p>${m.desc?`<div class="translation-box"><div class="translation-head"><span>Quick translation</span><button class="translate-btn" id="translateDesc">Translate to English</button></div><div class="translation-text">Translate the catalog description on demand.</div></div>`:""}${m.studios.length?`<p class="mu">Studio: ${esc(m.studios.join(", "))}</p>`:""}${official.length?`<div class="tags official-links">${official.map(x=>`<a class="btn g" data-ext="1" target="_blank" rel="noopener noreferrer nofollow" href="${esc(x.url)}">${esc(x.site||"Official")}</a>`).join("")}</div>`:""}${m.chars.length?`<h2>Characters</h2><div class="row">${m.chars.map(c=>`<div class="card">${safeImg(c.i)}<b>${esc(c.n)}</b><small>${esc(c.r||"")}</small></div>`).join("")}</div>`:""}${rowHTML("More like this",m.recs)}`;
+ app.innerHTML=`<div class="bn" style="--im:url('${esc(m.banner||m.cover||placeholderSVG)}')"></div><div class="det">${m.cover?safeImg(m.cover,"", "ph"):''}<div><h1 class="dt">${esc(m.title)}</h1><p class="mu">${esc([m.native,m.year,m.format,m.status,m.eps&&m.eps+" eps"].filter(Boolean).join(" · "))}</p><div class="tags">${m.genres.map(g=>`<span>${esc(g)}</span>`).join("")}</div>${action}<button class="btn g" id="sv">${saved?ic("check")+" Saved":"Save"}</button></div></div>${soon?soonBlock(m.date,"title"):""}<h2>About</h2><p style="white-space:pre-line;max-width:70ch" id="desc">${esc(m.desc)||"No description."}</p>${m.desc?`<div class="translation-box"><div class="translation-head"><span>Quick translation</span><button class="translate-btn" id="translateDesc">Translate to English</button></div><div class="translation-text">Translate the catalog description on demand.</div></div>`:""}${m.studios.length?`<p class="mu">Studio: ${esc(m.studios.join(", "))}</p>`:""}${official.length?`<div class="tags official-links">${official.map(x=>`<a class="btn g" data-ext="1" target="_blank" rel="noopener noreferrer nofollow" href="${esc(x.url)}">${esc(x.site||"Official")}</a>`).join("")}</div>`:""}${cat==="anime"?'<div id="xlRate" class="xr-wrap"></div>':""}${m.chars.length?`<h2>Characters</h2><div class="row">${m.chars.map(c=>`<div class="card">${safeImg(c.i)}<b>${esc(c.n)}</b><small>${esc(c.r||"")}</small></div>`).join("")}</div>`:""}${rowHTML("More like this",m.recs)}`;
  const sv=$("#sv");if(sv)sv.onclick=e=>{const on=store.toggle({cat,id,title:m.title,cover:m.cover});e.currentTarget.innerHTML=on?ic("check")+" Saved":"Save"};
- const td=$("#translateDesc");if(td)td.onclick=async()=>{td.disabled=true;td.textContent="Translating…";const out=td.closest(".translation-box").querySelector(".translation-text");out.textContent=await translateText(m.desc,"en","auto");td.textContent="Translated"};
+ if(cat==="anime"&&window.XLRate)window.XLRate.mount(m,id);const td=$("#translateDesc");if(td)td.onclick=async()=>{td.disabled=true;td.textContent="Translating…";const out=td.closest(".translation-box").querySelector(".translation-text");out.textContent=await translateText(m.desc,"en","auto");td.textContent="Translated"};
 }
 async function watch(id){
  const token=currentToken();loading();const m=await details(id);if(stale(token))return;
@@ -259,8 +259,10 @@ function settingsBody(){
  const t=themeGet(),body=$("#setBody");let h="";
  if(setTab==="account")h=`<div id="acctBox"></div>`;
  else if(setTab==="style")h=`<div class="set-card"><h2>Button style</h2><p class="mu">Buttons are outlined by default: only the border is coloured.</p>
+  ${switchRow("classicT","Classic outlined look","Turn off the soft neumorphic style and use the old outlined buttons",t.classic)}
   ${switchRow("fillT","Filled buttons","Colour the whole button instead of only its border",t.fill)}
-  ${switchRow("glassT","Liquid glass","Glass navigation bars and slideshow arrows",t.glass)}
+  ${switchRow("glassT","Pure liquid glass","Clear glass bars and slideshow arrows with a real light edge",t.glass)}
+  ${switchRow("refrT","Pure refraction buttons","Buttons that bend the light behind them, like real glass",t.refr)}
   ${switchRow("glowT","Border glow","A soft glow around coloured borders",t.glow)}
   <div class="set-row"><span></span><button class="btn g" id="resetTheme" type="button">Reset appearance</button></div></div>
   <div class="set-card"><h2>Motion &amp; effects</h2><p class="mu">3D depth, hover details and celebrations. All of them follow your accent colour.</p>${window.fxSettingsHTML?window.fxSettingsHTML():""}</div>${previewHTML()}`;
@@ -285,7 +287,7 @@ function settingsBody(){
  const cu=$("#chkUpd");if(cu)cu.onclick=async()=>{cu.disabled=true;cu.textContent="Checking...";const m=await(window.xlCheckUpdate?window.xlCheckUpdate(true):"");cu.disabled=false;cu.textContent="Check for updates";if(m)$("#verTxt").textContent=m};
  if(setTab==="account"&&window.accountView)window.accountView($("#acctBox"));
  const on=(id,ev,fn)=>{const el=$("#"+id);if(el)el[ev]=fn};
- on("fillT","onchange",e=>themeSet({fill:e.target.checked}));on("glassT","onchange",e=>themeSet({glass:e.target.checked}));on("glowT","onchange",e=>themeSet({glow:e.target.checked}));if(window.fxSettingsBind)window.fxSettingsBind();
+ on("fillT","onchange",e=>themeSet({fill:e.target.checked}));on("glassT","onchange",e=>themeSet({glass:e.target.checked}));on("refrT","onchange",e=>themeSet({refr:e.target.checked}));on("classicT","onchange",e=>themeSet({classic:e.target.checked}));on("glowT","onchange",e=>themeSet({glow:e.target.checked}));if(window.fxSettingsBind)window.fxSettingsBind();
  on("resetTheme","onclick",()=>{themeSet(THEME_DEFAULT);settingsBody()});
  on("swatches","onclick",e=>{const b=e.target.closest(".swatch");if(!b)return;themeSet({a:b.dataset.a,b:b.dataset.b,ac:b.dataset.a});settingsBody()});
  on("cA","oninput",e=>themeSet({a:e.target.value,ac:e.target.value}));on("cB","oninput",e=>themeSet({b:e.target.value}));
@@ -301,9 +303,9 @@ const FILTERS={
 };
 async function catalogTab(cat,q){
  const token=currentToken();const list=FILTERS[cat],cur=list.find(f=>f[0]===q.get("f"))||list[0],type=cat.toUpperCase(),[sort,seas]=cur[2]();
- app.innerHTML=`<h1 class="ph-title">Anime</h1><div class="chips">${list.map(f=>`<a class="${f===cur?"on":""}" href="#/${cat}?f=${f[0]}">${f[1]}</a>`).join("")}</div><div class="grid" id="cg"></div><p class="empty" id="cs2">Loading…</p><button class="btn g more" id="cm" hidden>Load more</button>`;
+ app.innerHTML=`<h1 class="ph-title">Anime</h1><div class="chips">${list.map(f=>`<a class="${f===cur?"on":""}" href="#/${cat}?f=${f[0]}">${f[1]}</a>`).join("")}</div>${cat==="anime"?`<a class="rk-link" href="#/rankings">${ic("star")} Rankings</a>`:""}<div class="grid" id="cg"></div><p class="empty" id="cs2">Loading…</p><button class="btn g more" id="cm" hidden>Load more</button>`;
  let page=1;const grid=$("#cg"),st=$("#cs2"),btn=$("#cm"),seen=new Set(),PER=30;
- async function load(){if(stale(token))return;btn.hidden=true;st.hidden=false;st.innerHTML=`<span class="inline-loader"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"></span></span></span> Loading… (allegedly)</span>`;try{const items=(await browse(type,sort,PER,seas,page)).filter(x=>!seen.has(x.id));if(stale(token))return;items.forEach(x=>seen.add(x.id));grid.insertAdjacentHTML("beforeend",items.map(cardHTML).join(""));st.hidden=seen.size>0;if(!seen.size)st.textContent="Nothing here yet.";btn.hidden=items.length===0&&page>1;page++;btn.textContent="Load more"}catch(e){if(stale(token))return;st.hidden=false;console.error(e);st.textContent=friendlyError(e);btn.hidden=false;btn.textContent="Retry"}}
+ async function load(){if(stale(token))return;btn.hidden=true;st.hidden=false;st.innerHTML=`<span class="inline-loader"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"><span class="ml-logo"><img src="icons/icon.png" alt=""></span></span></span></span> Loading… (allegedly)</span>`;try{const items=(await browse(type,sort,PER,seas,page)).filter(x=>!seen.has(x.id));if(stale(token))return;items.forEach(x=>seen.add(x.id));grid.insertAdjacentHTML("beforeend",items.map(cardHTML).join(""));st.hidden=seen.size>0;if(!seen.size)st.textContent="Nothing here yet.";btn.hidden=items.length===0&&page>1;page++;btn.textContent="Load more"}catch(e){if(stale(token))return;st.hidden=false;console.error(e);st.textContent=friendlyError(e);btn.hidden=false;btn.textContent="Retry"}}
  btn.onclick=load;await load();
 }
 
@@ -313,13 +315,20 @@ async function route(){
  const[path,qs]=(location.hash.slice(1)||"/").split("?"),q=new URLSearchParams(qs||""),p=path.split("/").filter(Boolean);
  if(p[0]==="manga"||p[0]==="read"){location.replace("#/movies");return}
  if(p[0]!=="search")$("#q").value="";
- const tab=!p.length?"home":({anime:"anime",watch:"anime",movies:"movies",movie:"movies",series:"series",settings:"settings",info:"settings",saved:"saved"})[p[0]]||"";
+ const tab=!p.length?"home":({anime:"anime",watch:"anime",rankings:"anime",movies:"movies",movie:"movies",series:"series",settings:"settings",info:"settings",saved:"saved"})[p[0]]||"";
  document.querySelectorAll("#tabs a").forEach(x=>x.classList.toggle("on",x.dataset.t===tab));
  try{
-  if(!p.length)await home();else if(p[0]==="saved")savedView();else if(p[0]==="search")await searchView(q.get("q")||"");else if(p[0]==="anime"&&!p[1])await catalogTab("anime",q);else if(p[0]==="anime")await detail("anime",p[1]);else if(p[0]==="movies")await moviesTab(q);else if(p[0]==="series"&&!p[1])await seriesTab(q);else if(p[0]==="series")await seriesView(decodeURIComponent(p.slice(1).join("/")));else if(p[0]==="movie"&&p[1])await movieView(decodeURIComponent(p.slice(1).join("/")));else if(p[0]==="calendar")await window.calendarView();else if(p[0]==="watch")await watch(p[1],q);else if(p[0]==="settings"||p[0]==="info")settingsView();else if(p[0]==="library")library();else if(p[0]==="profile"&&window.profileView)window.profileView();else location.hash="#/";
+  if(!p.length)await home();else if(p[0]==="saved")savedView();else if(p[0]==="search")await searchView(q.get("q")||"");else if(p[0]==="anime"&&!p[1])await catalogTab("anime",q);else if(p[0]==="anime")await detail("anime",p[1]);else if(p[0]==="movies")await moviesTab(q);else if(p[0]==="series"&&!p[1])await seriesTab(q);else if(p[0]==="series")await seriesView(decodeURIComponent(p.slice(1).join("/")));else if(p[0]==="movie"&&p[1])await movieView(decodeURIComponent(p.slice(1).join("/")));else if(p[0]==="calendar")await window.calendarView();else if(p[0]==="watch")await watch(p[1],q);else if(p[0]==="settings"||p[0]==="info")settingsView();else if(p[0]==="library")library();else if(p[0]==="rankings")window.XLRate?.rankings();else if(p[0]==="profile"&&window.profileView)window.profileView();else location.hash="#/";
  }catch(e){console.error(e);if(stale(token))return;fail(e);const r=$("#retryView");if(r)r.onclick=()=>route()}
 }
-$("#sf").onsubmit=e=>{e.preventDefault();location.hash="#/search?q="+encodeURIComponent($("#q").value)};
+/* Header search: one button opens a drop-down field; Escape, a tap outside or a new page closes it. */
+const sBtn=$("#sbtn"),sBox=$("#sf");
+const setSearch=open=>{sBox.hidden=!open;sBtn.setAttribute("aria-expanded",String(open));if(open)$("#q").focus()};
+sBtn.onclick=()=>setSearch(sBox.hidden);
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!sBox.hidden)setSearch(false)});
+document.addEventListener("pointerdown",e=>{if(!sBox.hidden&&!e.target.closest?.("#top"))setSearch(false)});
+$("#sf").onsubmit=e=>{e.preventDefault();setSearch(false);location.hash="#/search?q="+encodeURIComponent($("#q").value)};
+addEventListener("hashchange",()=>setSearch(false));
 addEventListener("hashchange",()=>{route();scrollTo(0,0)});
 route();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
