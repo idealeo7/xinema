@@ -77,6 +77,8 @@ html:not(.classic) .swatch.on{box-shadow:var(--neu-carve-s)}
 html:not(.classic) .switch span{background:var(--neu-well);border:0;box-shadow:var(--neu-carve-s)}
 html:not(.classic) .switch input:checked+span{background:color-mix(in srgb,var(--b1) 34%,var(--neu-well));border:0}
 html:not(.classic) .switch span:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--neu-surface);box-shadow:var(--neu-raise-s);transition:left .2s var(--ease-apple-out)}
+/* Must follow the rule above: same specificity, so without it the knob never moves. */
+html:not(.classic) .switch input:checked+span:after{left:23px;background:var(--ac)}
 html:not(.classic) .xr input[type=range]{box-shadow:var(--neu-carve-s);height:10px}
 html:not(.classic) .xr input[type=range]::-webkit-slider-thumb{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise-s)}
 html:not(.classic) .xr input[type=range]::-moz-range-thumb{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise-s)}

@@ -198,6 +198,12 @@ async function topList(src){
  });
 }
 
+/* Backup when AniList can't be reached: MyAnimeList scores through Jikan. */
+async function backupList(src){
+ const a=await jkBrowse("SCORE_DESC",25,src==="season"?season():null);
+ return a.filter(c=>c.score&&!c.soon).map(c=>({id:c.id,title:c.title,cover:c.cover||"",format:c.format||"",score:c.score}));
+}
+
 async function mergedAniList(list){
  const ids=list.map(x=>Number(x.id));
  const media=await cached("rk:seasons:"+ids.join(","),600000,async()=>(await gql(RK_SEASONS,{ids})).Page?.media||[]);
@@ -271,16 +277,24 @@ async function draw(){
   :`Highest-scored anime on AniList${RS.src==="season"?" this season":""}. ${RS.merge?"Each show is averaged across its seasons.":"Turn on Merge seasons to average each show across its seasons."}`;
  list.innerHTML='<li class="xr-empty">Loading…</li>';
  try{
-  let rows;
+  let rows,warn="";
+  const plainRows=a=>a.map(x=>({link:x.id,title:x.title,cover:x.cover,val:x.score,members:[x.id],seasons:[],sub:x.format?fmtFormat(x.format):""}));
   if(mine)rows=mineRows();
-  else{const base=await topList(RS.src);rows=RS.merge?await mergedAniList(base):base.map(x=>({link:x.id,title:x.title,cover:x.cover,val:x.score,members:[x.id],seasons:[],sub:x.format?fmtFormat(x.format):""}))}
+  else{
+   let base;
+   try{base=await topList(RS.src)}
+   catch(e){base=await backupList(RS.src);warn="AniList can't be reached, so these are MyAnimeList scores. Merge seasons is unavailable for now."}
+   if(RS.merge&&!warn){try{rows=await mergedAniList(base)}catch{warn="Seasons couldn't be merged right now, so each one is listed separately."}}
+   rows=rows||plainRows(base);
+  }
   if(t!==rkSeq)return;
+  if(warn)note.textContent=warn;
   if(!rows.length){list.innerHTML=`<li class="xr-empty">${mine?"Nothing rated yet. Open an anime and place a score.":"Nothing to show right now."}</li>`;return}
   rows.sort((a,b)=>b.val-a.val);
   const mean=avgOf(rows.map(r=>r.val)),all=ratings();
   const yours=mine?()=>null:ids=>{for(const id of ids){const v=all[`s:${id}`]?.score??all[`f:${id}`]?.score;if(v!=null)return v}return null};
   list.innerHTML=rows.map((x,i)=>rowHTML(x,i,mean,yours)).join("");
- }catch(e){if(t===rkSeq)list.innerHTML=`<li class="xr-empty">Couldn't load the list. ${esc(friendlyError(e))}</li>`}
+ }catch(e){if(t===rkSeq)list.innerHTML=`<li class="xr-empty">Couldn't load the list. ${esc(friendlyError(e))}<br><button type="button" class="btn g" id="rkRetry">Retry</button></li>`;const r=$("#rkRetry");if(r)r.onclick=draw}
 }
 
 window.XLRate={mount,rankings};
