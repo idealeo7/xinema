@@ -323,12 +323,24 @@ async function route(){
 }
 /* Header search: one button opens a drop-down field; Escape, a tap outside or a new page closes it. */
 const sBtn=$("#sbtn"),sBox=$("#sf");
-const setSearch=open=>{sBox.hidden=!open;sBtn.setAttribute("aria-expanded",String(open));if(open)$("#q").focus()};
-sBtn.onclick=()=>setSearch(sBox.hidden);
+const setSearch=open=>{if(!sBtn)return;sBox.hidden=!open;sBtn.setAttribute("aria-expanded",String(open));if(open)$("#q").focus()};
+/* An older cached index.html has no search button: never let that stop the router. */
+if(sBtn)sBtn.onclick=()=>setSearch(sBox.hidden);
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!sBox.hidden)setSearch(false)});
 document.addEventListener("pointerdown",e=>{if(!sBox.hidden&&!e.target.closest?.("#top"))setSearch(false)});
 $("#sf").onsubmit=e=>{e.preventDefault();setSearch(false);location.hash="#/search?q="+encodeURIComponent($("#q").value)};
 addEventListener("hashchange",()=>setSearch(false));
 addEventListener("hashchange",()=>{route();scrollTo(0,0)});
 route();
-if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+/* The Windows app already has its files inside the .exe, so a service worker there only serves stale copies.
+   Windows serves them from http://xlunar.localhost, which would otherwise pass the "http" test. */
+if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
+ if(location.hostname==="xlunar.localhost"){
+  navigator.serviceWorker.getRegistrations().then(async regs=>{
+   if(!regs.length)return;
+   await Promise.all(regs.map(r=>r.unregister()));
+   for(const k of await caches.keys())await caches.delete(k);
+   location.reload();
+  }).catch(()=>{});
+ }else addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}

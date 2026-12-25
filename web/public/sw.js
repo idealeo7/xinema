@@ -1,11 +1,11 @@
-const V="xlunar-b23";
+const V="xlunar-b24";
 const DATA=V+"-data";
 const SHELL=["./","index.html","styles.css","fx.css","apple.css","rate.css","neu.css","home.js","movies.js","series.js","app.js","rate.js","fx.js","fx2.js","resume.js","tabhero.js","orbit.js","features.js","motion.js","extras.js","version.js","update.js","welcome.js","manifest.webmanifest","icons/icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/maskable-192.png","icons/apple-touch-180.png"];
 const CACHE_JSON=/(^|\.)(strem\.io|mymemory\.translated\.net|anyplay\.stream|tmdb\.org)$/i;
 const MAX_DATA_ENTRIES=120;
 const IMG=V+"-img",MAX_IMG=400;
 
-self.addEventListener("install",e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
+self.addEventListener("install",e=>e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==V&&k!==DATA&&k!==IMG).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 
 async function trim(cache){
@@ -35,16 +35,20 @@ self.addEventListener("fetch",e=>{
  const r=e.request,u=new URL(r.url);
  if(u.protocol!=="https:"&&u.protocol!=="http:")return;
  if(r.method!=="GET"||r.headers.has("range"))return; // media + API writes go straight to the network
- if(r.mode==="navigate"){
-  e.respondWith(caches.match("index.html").then(h=>{const n=fetch(r).then(res=>{if(res.ok)caches.open(V).then(c=>c.put("index.html",res.clone()));return res});if(h){n.catch(()=>{});return h}return n.catch(()=>caches.match("index.html"))}));
-  return;
- }
- if(u.origin===location.origin){
+ // The app's own files are network-first, so the page and its scripts always come from the same build.
+ // The cache is only the offline fallback.
+ if(r.mode==="navigate"||u.origin===location.origin){
+  const key=r.mode==="navigate"?"index.html":r;
   e.respondWith(caches.open(V).then(async cache=>{
-   const hit=await cache.match(r);
-   const fresh=fetch(r).then(res=>{if(res.ok)cache.put(r,res.clone()).catch(()=>{});return res});
-   if(hit){fresh.catch(()=>{});return hit}
-   return fresh;
+   try{
+    const res=await fetch(r,{cache:"no-cache"});
+    if(res.ok)cache.put(key,res.clone()).catch(()=>{});
+    return res;
+   }catch(err){
+    const hit=await cache.match(key);
+    if(hit)return hit;
+    throw err;
+   }
   }));
   return;
  }
