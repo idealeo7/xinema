@@ -1,1 +1,1 @@
-window.XL_BUILD=23;
+window.XL_BUILD=24;
