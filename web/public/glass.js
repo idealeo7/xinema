@@ -40,7 +40,8 @@ function build(el){
  make("feBlend",{in:"c0",in2:"c1",mode:"screen",result:"rg"},f);make("feBlend",{in:"rg",in2:"c2",mode:"screen"},f);
  const base=+el.dataset.scale||Math.min(34,Math.max(14,h*.6));
  o={w,h,r,f,d,base};live.set(el,o);bend(o,1);
- el.style.backdropFilter=`url(#${id}) blur(.5px) saturate(140%)`;
+ /* --lg-frost adds the soft blur of Liquid Glass. Pure refraction leaves it unset: lens only. */
+ el.style.backdropFilter=`url(#${id}) ${getComputedStyle(el).getPropertyValue("--lg-frost")}`;
 }
 function bend(o,k){o.d.forEach((m,i)=>m.setAttribute("scale",(o.base*SPREAD[i]*k).toFixed(1)))}
 const ro=new ResizeObserver(es=>es.forEach(e=>{if(live.has(e.target))build(e.target)}));
@@ -65,6 +66,6 @@ window.XLGlass={watch(sel,isOn=()=>true){
  new MutationObserver(q).observe(document.documentElement,{attributes:true,attributeFilter:["class"]});
  calm.addEventListener?.("change",q);q();
 }};
-/* In the app: the "Pure refraction buttons" setting. */
-if(document.getElementById("app"))window.XLGlass.watch("html.refr .btn:not(:disabled)",()=>document.documentElement.classList.contains("refr"));
+/* In the app: the "Pure refraction buttons" and "Liquid glass" settings. */
+if(document.getElementById("app"))window.XLGlass.watch("html.refr .btn:not(:disabled),html.lg #top,html.lg #tabs,html.lg .hs-nav");
 })();
