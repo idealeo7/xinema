@@ -141,12 +141,26 @@ const SOLIDS=[["White","#ffffff"],["Gold","#fde047"],["Cyan","#22d3ee"],["Violet
 const INFOS=[["Default","#9a9ab0"],["Soft white","#d4d4e0"],["Silver","#b8c0cc"],["Warm","#c9b79c"],["Cool","#8fb4d9"],["Mint","#8fd1b4"],["Rose","#d9a0b5"],["Dim","#6f6f85"]];
 const BGS=[["Black","#000000"],["Slate","#262c38"],["Midnight","#0b1026"],["Plum","#1f1030"],["Forest","#0c2018"],["Wine","#2a0d14"],["Ocean","#08222e"],["Coffee","#231812"]];
 const THEME_DEFAULT={a:"#ffffff",b:"#cfd5e3",ac:"#ffffff",mu:"#9a9ab0",glass:false,refr:false,classic:false,fill:false,glow:false,bg:""};
+/* Glass tuning: one set for Pure liquid glass (lg) and one for Pure refraction (rf). glass.js reads them from CSS variables. */
+const GLASS_KEY="moon:glass";
+const GLASS_DEFAULT={lg:{scale:34,spread:.08,rim:.55,frost:8,sat:160},rf:{scale:34,spread:.08,rim:0}};
+const glassGet=()=>{let g={};try{g=JSON.parse(localStorage.getItem(GLASS_KEY))||{}}catch{}return{lg:{...GLASS_DEFAULT.lg,...g.lg},rf:{...GLASS_DEFAULT.rf,...g.rf}}};
+function glassSet(mode,p){const g=glassGet();g[mode]={...g[mode],...p};try{localStorage.setItem(GLASS_KEY,JSON.stringify(g))}catch{}glassApply()}
+function glassApply(){const r=document.documentElement,st=r.style,g=glassGet(),c=r.classList.contains("lg")?g.lg:g.rf;
+ st.setProperty("--gl-scale",c.scale);st.setProperty("--gl-spread",c.spread);st.setProperty("--gl-rim",c.rim);
+ st.setProperty("--gl-frost",`blur(${g.lg.frost}px) saturate(${g.lg.sat}%)`);
+ window.XLGlass?.refresh?.()}
+/* A dropdown of sliders under the Liquid glass or Pure refraction switch. */
+function glassDD(mode){const c=glassGet()[mode],lg=mode==="lg";
+ const rows=[["scale","Refraction",0,60,1,c.scale],["spread","Colour fringe",0,.2,.01,c.spread],["rim","Rim light",0,1,.01,c.rim],...(lg?[["frost","Frost blur",0,20,1,c.frost],["sat","Saturation",100,200,5,c.sat]]:[])];
+ return `<details class="glass-dd"><summary>${lg?"Liquid glass settings":"Refraction settings"}</summary>${rows.map(([k,l,mn,mx,stp,v])=>`<label class="gl-row"><span>${l}</span><output>${v}</output><input type="range" data-gl="${mode}" data-k="${k}" min="${mn}" max="${mx}" step="${stp}" value="${v}"></label>`).join("")}</details>`}
 const themeGet=()=>{try{const t={...THEME_DEFAULT,...JSON.parse(localStorage.getItem(THEME_KEY))},h=(k)=>HEX.test(t[k])?t[k]:THEME_DEFAULT[k];return{a:h("a"),b:h("b"),ac:h("ac"),mu:h("mu"),glass:t.glass===true,fill:t.fill===true,glow:t.glow===true,refr:t.refr===true,classic:t.classic===true,bg:HEX.test(t.bg)?t.bg:""}}catch{return{...THEME_DEFAULT}}};
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
 function themeApply(t=themeGet()){const r=document.documentElement,st=r.style;st.setProperty("--bt",(lum(t.a)+lum(t.b))/2>.4?"#0a0a0f":"#ffffff");st.setProperty("--b1",t.a);st.setProperty("--b2",t.b);st.setProperty("--ac",t.ac);st.setProperty("--mu",t.mu);r.classList.toggle("lg",t.glass);r.classList.toggle("fill",t.fill);r.classList.toggle("glow",t.glow);r.classList.toggle("refr",t.refr);r.classList.toggle("classic",t.classic);
  /* Slides are always dark, so a very dark accent would vanish on them. */
  st.setProperty("--on-dark",lum(t.ac)<.12?"#ffffff":t.ac);
  for(const k of["--bg","--neu-surface"])t.bg?st.setProperty(k,t.bg):st.removeProperty(k);
+ glassApply();
  bgPhoto()}
 /* ---------- Background: a colour or the person's own photo ---------- */
 const BG_KEY="moon:bgimg";
@@ -285,8 +299,10 @@ function settingsBody(){
  else if(setTab==="style")h=`<div class="set-card"><h2>Button style</h2><p class="mu">Buttons are outlined by default: only the border is coloured.</p>
   ${switchRow("classicT","Classic outlined look","Turn off the soft neumorphic style and use the old outlined buttons",t.classic)}
   ${switchRow("fillT","Filled buttons","Colour the whole button instead of only its border",t.fill)}
-  ${switchRow("glassT","Pure liquid glass","Clear glass bars and slideshow arrows with a real light edge",t.glass)}
+  ${switchRow("glassT","Pure liquid glass","Clear glass bars, slideshow arrows and buttons with a real light edge",t.glass)}
+  ${glassDD("lg")}
   ${switchRow("refrT","Pure refraction buttons","Buttons that bend the light behind them, like real glass",t.refr)}
+  ${glassDD("rf")}
   ${switchRow("glowT","Border glow","A soft glow around coloured borders",t.glow)}
   <div class="set-row"><span></span><button class="btn g" id="resetTheme" type="button">Reset appearance</button></div></div>
   <div class="set-card"><h2>Motion &amp; effects</h2><p class="mu">3D depth, hover details and celebrations. All of them follow your accent colour.</p>${window.fxSettingsHTML?window.fxSettingsHTML():""}</div>${previewHTML()}`;
@@ -318,7 +334,8 @@ function settingsBody(){
  if(setTab==="account"&&window.accountView)window.accountView($("#acctBox"));
  const on=(id,ev,fn)=>{const el=$("#"+id);if(el)el[ev]=fn};
  on("fillT","onchange",e=>themeSet({fill:e.target.checked}));on("glassT","onchange",e=>themeSet({glass:e.target.checked}));on("refrT","onchange",e=>themeSet({refr:e.target.checked}));on("classicT","onchange",e=>themeSet({classic:e.target.checked}));on("glowT","onchange",e=>themeSet({glow:e.target.checked}));if(window.fxSettingsBind)window.fxSettingsBind();
- on("resetTheme","onclick",()=>{clearPhoto();themeSet(THEME_DEFAULT);settingsBody()});
+ on("resetTheme","onclick",()=>{clearPhoto();try{localStorage.removeItem(GLASS_KEY)}catch{}themeSet(THEME_DEFAULT);settingsBody()});
+ document.querySelectorAll("input[data-gl]").forEach(inp=>inp.addEventListener("input",()=>{glassSet(inp.dataset.gl,{[inp.dataset.k]:parseFloat(inp.value)});inp.previousElementSibling.textContent=inp.value}));
  on("bgSw","onclick",e=>{const b=e.target.closest(".swatch");if(b){themeSet({bg:b.dataset.c});settingsBody()}});on("cBg","onchange",e=>{themeSet({bg:darkEnough(e.target.value)});settingsBody()});
  on("bgDefault","onclick",()=>{themeSet({bg:""});settingsBody()});
  on("bgFile","onchange",async e=>{const f=e.target.files?.[0];if(!f)return;const msg=$("#bgMsg");msg.textContent="Saving…";try{await setPhoto(f);msg.textContent="Photo set."}catch{msg.textContent="That photo couldn't be used. Try a JPG or PNG, or a smaller one."}});

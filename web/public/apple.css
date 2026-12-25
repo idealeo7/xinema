@@ -1,5 +1,5 @@
 /* Apple HIG layer. Loaded last. Solid content; Liquid Glass only on floating chrome (html.lg, off by default). */
-:root{--bg:#000;--sf:#1c1c1e;--el:#2c2c2e;--mu:#98989f;--bd:#54545899;--surface-elevated:#1c1c1e;--border-strong:#636366;--r:20px}
+:root{--gl-frost:blur(8px) saturate(160%);--gl-scale:34;--gl-spread:.08;--gl-rim:.55;--bg:#000;--sf:#1c1c1e;--el:#2c2c2e;--mu:#98989f;--bd:#54545899;--surface-elevated:#1c1c1e;--border-strong:#636366;--r:20px}
 html,body{font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif}
 body:before{display:none}
 h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;letter-spacing:-.022em;line-height:1.15}
@@ -15,8 +15,13 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sys
 #top,#tabs{background:#1c1c1ef0;border:.5px solid #ffffff24}
 /* Tier 1: Pure liquid glass (dark values; the app is dark only). No tinted fill: clear glass, a bright top edge and a soft sheen. */
 @supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){
- html.lg #top,html.lg #tabs,html.lg .hs-nav{--lg-frost:blur(8px) saturate(180%);background:linear-gradient(162deg,rgb(255 255 255/.17),rgb(255 255 255/.035) 42%,rgb(255 255 255/.08));-webkit-backdrop-filter:blur(8px) saturate(180%);backdrop-filter:blur(8px) saturate(180%);border:1px solid rgb(255 255 255/.24);
+ html.lg #top,html.lg #tabs,html.lg .hs-nav{--lg-frost:var(--gl-frost,blur(8px) saturate(160%));background:linear-gradient(162deg,rgb(255 255 255/.17),rgb(255 255 255/.035) 42%,rgb(255 255 255/.08));-webkit-backdrop-filter:var(--lg-frost);backdrop-filter:var(--lg-frost);border:1px solid transparent;
   box-shadow:inset 0 1.5px 0 rgb(255 255 255/.55),inset 0 -1px 0 rgb(255 255 255/.12),inset 1px 0 0 rgb(255 255 255/.1),inset -1px 0 0 rgb(255 255 255/.07),0 14px 34px rgb(0 0 0/.42)}
+ /* Directional Fresnel rim: key light top-left, bounce bottom-right, plus a glint that follows the pointer (--gx/--gy, set in glass.js) */
+ html.lg #top::before,html.lg #tabs::before,html.lg .hs-nav::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;
+  background:radial-gradient(180px circle at var(--gx,30%) var(--gy,0%),rgb(255 255 255/.6),transparent 70%),radial-gradient(110px circle at 100% 100%,rgb(190 220 255/.45),transparent 70%),linear-gradient(135deg,rgb(255 255 255/.85),rgb(255 255 255/.14) 40%,rgb(255 255 255/.05) 62%,rgb(255 255 255/.3));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
 }
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
  html.lg #top,html.lg #tabs,html.lg .hs-nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface-elevated);border:1px solid var(--border-strong)}
@@ -24,13 +29,22 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sys
 
 /* Tier 2: Pure refraction buttons. Completely clear: no tint, frost, border, highlight or shadow.
    glass.js bends the backdrop at the rim, and that is the only thing that shows the button's shape. */
-html.refr .btn:not(:disabled){color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.75);border:0;background:none;box-shadow:none;
+html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled){color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.75);border:0;background:none;box-shadow:none;
  transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
-html.refr .btn:not(:disabled):hover{background:none;box-shadow:none}
-html.refr .btn:not(:disabled):active{transform:scale(.96);box-shadow:none;transition-duration:.1s}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.refr .btn:not(:disabled){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface-elevated,#1c1c20);border:1px solid var(--border-strong,#fff6)}}
-@media(prefers-reduced-motion:reduce){html.refr .btn:not(:disabled){transition:none}}
-}
+html.refr .btn:not(:disabled):hover,html.lg:not(.fill) .btn:not(:disabled):hover{background:none;box-shadow:none}
+html.refr .btn:not(:disabled):active,html.lg:not(.fill) .btn:not(:disabled):active{transform:scale(.96);box-shadow:none;transition-duration:.1s}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface-elevated,#1c1c20);border:1px solid var(--border-strong,#fff6)}}
+@media(prefers-reduced-motion:reduce){html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled){transition:none}}
+
+/* Liquid glass and refraction settings: a dropdown under each switch on the Style tab */
+.glass-dd{margin:-4px 0 14px}
+.glass-dd>summary{cursor:pointer;list-style:none;padding:8px 0;color:var(--ac);font-weight:600;display:flex;align-items:center;gap:8px}
+.glass-dd>summary::-webkit-details-marker{display:none}
+.glass-dd>summary::after{content:"\25BE";margin-left:auto;transition:transform .2s}
+.glass-dd[open]>summary::after{transform:rotate(180deg)}
+.gl-row{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:6px 0;font-size:14px;color:var(--mu)}
+.gl-row input{grid-column:1/-1;width:100%;accent-color:var(--ac)}
+.gl-row output{font-variant-numeric:tabular-nums}
 
 /* Small loader: the main moon-and-rings animation, scaled to a text line */
 .ml-mini{display:inline-block;flex:none;width:64px;height:64px;position:relative;vertical-align:middle;margin:-8px 0}

@@ -31,12 +31,12 @@ html:not(.classic) .sbtn[aria-expanded="true"]{box-shadow:var(--neu-carve-s);col
 html:not(.classic):not(.lg) .hs-nav{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise)}
 
 /* ---------- buttons (raised, press into the surface; ghost buttons are flat) ---------- */
-html:not(.classic):not(.refr):not(.fill) .btn{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise-s);color:var(--fg)}
-html:not(.classic):not(.refr):not(.fill) .btn:not(:disabled):hover{box-shadow:var(--neu-raise)}
-html:not(.classic):not(.refr):not(.fill) .btn:not(:disabled):active{box-shadow:var(--neu-carve-s)}
-html:not(.classic):not(.refr):not(.fill) .btn.g{background:var(--neu-surface);box-shadow:none;color:var(--fg)}
-html:not(.classic):not(.refr):not(.fill) .btn.g:not(:disabled):hover{box-shadow:var(--neu-raise-s)}
-html:not(.classic):not(.refr):not(.fill) .btn:disabled{box-shadow:var(--neu-carve-s);opacity:.5}
+html:not(.classic):not(.refr):not(.lg):not(.fill) .btn{background:var(--neu-surface);border:0;box-shadow:var(--neu-raise-s);color:var(--fg)}
+html:not(.classic):not(.refr):not(.lg):not(.fill) .btn:not(:disabled):hover{box-shadow:var(--neu-raise)}
+html:not(.classic):not(.refr):not(.lg):not(.fill) .btn:not(:disabled):active{box-shadow:var(--neu-carve-s)}
+html:not(.classic):not(.refr):not(.lg):not(.fill) .btn.g{background:var(--neu-surface);box-shadow:none;color:var(--fg)}
+html:not(.classic):not(.refr):not(.lg):not(.fill) .btn.g:not(:disabled):hover{box-shadow:var(--neu-raise-s)}
+html:not(.classic):not(.refr):not(.lg):not(.fill) .btn:disabled{box-shadow:var(--neu-carve-s);opacity:.5}
 
 /* ---------- chips and segmented tabs (raised; the selected one is pressed in) ---------- */
 html:not(.classic):not(.fill) .chips a,html:not(.classic):not(.fill) .chips button,html:not(.classic):not(.fill) .ep-seasons button,html:not(.classic):not(.fill) .ep-ranges button,html:not(.classic):not(.fill) .seg a{border:0;background:var(--neu-surface);box-shadow:var(--neu-raise-s);color:var(--mu)}

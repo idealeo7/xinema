@@ -3,7 +3,7 @@
 (()=>{
 const KEY="xl:welcome",BUILD=String(window.XL_BUILD||""),INSTA="https://www.instagram.com/haisam.munir";
 try{if(localStorage.getItem(KEY)===BUILD)return}catch{return}
-const NEW=["Pick a background colour or use your own photo","Fuller slideshows on Anime, Movies and Series","Clearer Liquid Glass and Pure Refraction styles","Settings switches and Rankings fixed","This card now appears after every update"];
+const NEW=["Liquid glass buttons with a real light edge","Liquid glass and Pure refraction settings in dropdowns","Smoother glass edges, with a rim light you can tune","The What's new card now shows after every update"];
 function show(){
  // Wait for the launch splash, and never stack on the update notice.
  if(document.getElementById("boot")||document.getElementById("xl-upd"))return setTimeout(show,300);

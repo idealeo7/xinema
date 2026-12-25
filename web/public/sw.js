@@ -1,4 +1,4 @@
-const V="xlunar-b26";
+const V="xlunar-b27";
 const DATA=V+"-data";
 const SHELL=["./","index.html","styles.css","fx.css","apple.css","rate.css","neu.css","home.js","movies.js","series.js","app.js","rate.js","fx.js","fx2.js","resume.js","tabhero.js","orbit.js","features.js","motion.js","glass.js","extras.js","version.js","update.js","welcome.js","manifest.webmanifest","icons/icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/maskable-192.png","icons/apple-touch-180.png"];
 const CACHE_JSON=/(^|\.)(strem\.io|mymemory\.translated\.net|anyplay\.stream|tmdb\.org)$/i;
