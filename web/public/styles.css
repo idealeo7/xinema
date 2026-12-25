@@ -284,3 +284,12 @@ body:not(.mv-off) .hero:before{animation:mv-zoom 24s ease-in-out infinite altern
 .genre-chips button.on{color:#000;border-color:transparent;background:linear-gradient(120deg,var(--b1),var(--b2));font-weight:600}
 /* ---- Tab chips (Anime filters) match the same rounded style ---- */
 .chips a,.chips button{border-radius:12px}
+
+/* Slides are dark whatever the theme, so their text stays light. */
+.hs{--fg:#f5f5f7;--mu:#c9c9d6;--ac:var(--on-dark,#fff);color:var(--fg)}
+.hs .pill{color:var(--fg);border-color:#ffffff66}
+/* Own photo as the background. */
+#xl-bg{position:fixed;inset:0;z-index:-2;background:center/cover no-repeat;pointer-events:none}
+html.has-photo body{background:transparent!important}html.has-photo .fx-orbs{display:none}
+/* Keep the side arrows clear of the slide's text and poster. */
+@media(hover:hover) and (min-width:701px){.hs-in{padding-left:72px;padding-right:72px}.hs-dots{left:72px}}

@@ -36,26 +36,27 @@ const slides=()=>cached("xl:hero",300000,withSnap("xl:hero",async()=>{
 }));
 
 const clip=(s,n)=>s&&s.length>n?s.slice(0,n).replace(/\s+\S*$/,"")+"…":(s||"");
-function slideHTML(s,i,n){
+function slideHTML(s,i,n,label="TRENDING NOW"){
  ensureIcons();
+ const cat=s.cat||"anime",page=`#/${cat}/${esc(s.id)}`,watch=cat==="anime"?`#/watch/${esc(s.id)}`:page;
  const bg=s.banner||s.cover,meta=[s.score?`<span class="hs-sc">${ic("star")} ${(s.score/10).toFixed(1)}</span>`:"",s.year&&`<span>${esc(s.year)}</span>`,s.format&&`<span>${esc(fmt(s.format))}</span>`,s.eps&&`<span>${esc(s.eps)} eps</span>`].filter(Boolean).join("");
- return `<article class="hs-slide" data-i="${i}" data-id="${esc(s.id)}" data-pos="${i===0?"on":i===1?"next":i===n-1?"prev":"far"}" aria-roledescription="slide" aria-label="${i+1} of ${n}">
+ return `<article class="hs-slide" data-i="${i}" data-id="${esc(s.id)}" data-cat="${esc(cat)}" data-pos="${i===0?"on":i===1?"next":i===n-1?"prev":"far"}" aria-roledescription="slide" aria-label="${i+1} of ${n}">
   <img class="hs-bg${s.banner?"":" is-cover"}" src="${esc(bg)}" alt="" decoding="async" referrerpolicy="no-referrer" data-fallback="1" ${i<2?'fetchpriority="high"':'loading="lazy"'} draggable="false">
   <div class="hs-in">
    <div class="hs-copy">
-    <span class="pill">#${i+1} TRENDING NOW</span>
+    <span class="pill">#${i+1} ${label}</span>
     <h1>${esc(s.title)}</h1>
     <div class="hs-meta">${meta}</div>
     <div class="tags">${(s.genres||[]).map(g=>`<span>${esc(g)}</span>`).join("")}</div>
     <p class="mu hs-desc">${esc(clip(s.desc,210))}</p>
-    <div class="hs-cta"><a class="btn" href="#/watch/${esc(s.id)}">${ic("play")} Watch</a><a class="btn g" href="#/anime/${esc(s.id)}">Details</a><button class="btn g hs-save" type="button" data-id="${esc(s.id)}">${store.has("anime",s.id)?ic("check")+" Saved":ic("heart")+" Save"}</button></div>
+    <div class="hs-cta"><a class="btn" href="${watch}">${ic("play")} Watch</a><a class="btn g" href="${page}">Details</a><button class="btn g hs-save" type="button" data-id="${esc(s.id)}">${store.has(cat,s.id)?ic("check")+" Saved":ic("heart")+" Save"}</button></div>
    </div>
-   <a class="hs-poster" href="#/anime/${esc(s.id)}" tabindex="-1" aria-hidden="true"><img src="${esc(s.cover)}" alt="" decoding="async" referrerpolicy="no-referrer" data-fallback="1" draggable="false"></a>
+   <a class="hs-poster" href="${page}" tabindex="-1" aria-hidden="true"><img src="${esc(s.cover)}" alt="" decoding="async" referrerpolicy="no-referrer" data-fallback="1" draggable="false"></a>
   </div>
  </article>`;
 }
-const heroHTML=a=>a?.length?`<section class="hs" aria-roledescription="carousel" aria-label="Trending anime">
- <div class="hs-stage">${a.map((s,i)=>slideHTML(s,i,a.length)).join("")}</div>
+const heroHTML=(a,label="TRENDING NOW",cls="")=>a?.length?`<section class="hs ${cls}" aria-roledescription="carousel" aria-label="${esc(label)}">
+ <div class="hs-stage">${a.map((s,i)=>slideHTML(s,i,a.length,label)).join("")}</div>
  <button class="hs-nav prev" type="button" aria-label="Previous slide">${ic("left")}</button><button class="hs-nav next" type="button" aria-label="Next slide">${ic("right")}</button>
  <div class="hs-dots" role="tablist">${a.map((s,i)=>`<button class="hs-dot${i===0?" on":""}" type="button" role="tab" aria-label="Slide ${i+1}: ${esc(s.title)}" data-i="${i}"><i></i></button>`).join("")}</div>
 </section>`:"";
@@ -111,12 +112,16 @@ function initHero(root){
  hs.addEventListener("click",e=>{
   const b=e.target.closest(".hs-save");if(!b)return;
   const s=sl[i],id=b.dataset.id,t=s.querySelector("h1")?.textContent||"",cv=s.querySelector(".hs-poster img")?.getAttribute("src")||"";
-  const on=store.toggle({cat:"anime",id,title:t,cover:cv});b.innerHTML=on?ic("check")+" Saved":ic("heart")+" Save";
+  const on=store.toggle({cat:s.dataset.cat,id,title:t,cover:cv});b.innerHTML=on?ic("check")+" Saved":ic("heart")+" Save";
  });
  /* Backup-catalog slides have no synopsis/banner yet: fill them in quietly, one request at a time. */
  (async()=>{for(const s of sl.slice(0,5)){
   if(!hs.isConnected)return;if(s.querySelector(".hs-desc")?.textContent.trim())continue;
-  try{const m=await details(s.dataset.id);if(!hs.isConnected)return;
+  try{const{cat,id}=s.dataset;let m;
+   if(cat==="anime")m=await details(id);
+   else if(/^tt\d+$/.test(id)){const x=await(cat==="series"?seriesMeta(id):cineMeta(id));m={desc:x.description||"",genres:x.genres||[],banner:x.background||""}}
+   else continue;
+   if(!hs.isConnected)return;
    s.querySelector(".hs-desc").textContent=clip(m.desc||"",210);
    if(m.genres?.length)s.querySelector(".tags").innerHTML=m.genres.slice(0,3).map(g=>`<span>${esc(g)}</span>`).join("");
    if(m.banner){const bg=s.querySelector(".hs-bg");bg.src=m.banner;bg.classList.remove("is-cover")}

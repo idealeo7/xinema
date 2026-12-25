@@ -139,10 +139,34 @@ const THEME_KEY="moon:theme",HEX=/^#[0-9a-f]{6}$/i;
 const PRESETS=[["White","#ffffff","#cfd5e3"],["Gold","#f59e0b","#fde047"],["Violet","#7c5cff","#22d3ee"],["Ocean","#2563eb","#06b6d4"],["Sunset","#f97316","#ec4899"],["Emerald","#10b981","#84cc16"],["Rose","#f43f5e","#a855f7"],["Crimson","#dc2626","#f97316"],["Mono","#64748b","#e2e8f0"]];
 const SOLIDS=[["White","#ffffff"],["Gold","#fde047"],["Cyan","#22d3ee"],["Violet","#a78bfa"],["Pink","#f472b6"],["Green","#4ade80"],["Orange","#fb923c"],["Red","#f87171"]];
 const INFOS=[["Default","#9a9ab0"],["Soft white","#d4d4e0"],["Silver","#b8c0cc"],["Warm","#c9b79c"],["Cool","#8fb4d9"],["Mint","#8fd1b4"],["Rose","#d9a0b5"],["Dim","#6f6f85"]];
-const THEME_DEFAULT={a:"#ffffff",b:"#cfd5e3",ac:"#ffffff",mu:"#9a9ab0",glass:false,refr:false,classic:false,fill:false,glow:false};
-const themeGet=()=>{try{const t={...THEME_DEFAULT,...JSON.parse(localStorage.getItem(THEME_KEY))},h=(k)=>HEX.test(t[k])?t[k]:THEME_DEFAULT[k];return{a:h("a"),b:h("b"),ac:h("ac"),mu:h("mu"),glass:t.glass===true,fill:t.fill===true,glow:t.glow===true,refr:t.refr===true,classic:t.classic===true}}catch{return{...THEME_DEFAULT}}};
+const BGS=[["Black","#000000"],["Slate","#262c38"],["Midnight","#0b1026"],["Plum","#1f1030"],["Forest","#0c2018"],["Wine","#2a0d14"],["Ocean","#08222e"],["Coffee","#231812"]];
+const THEME_DEFAULT={a:"#ffffff",b:"#cfd5e3",ac:"#ffffff",mu:"#9a9ab0",glass:false,refr:false,classic:false,fill:false,glow:false,bg:""};
+const themeGet=()=>{try{const t={...THEME_DEFAULT,...JSON.parse(localStorage.getItem(THEME_KEY))},h=(k)=>HEX.test(t[k])?t[k]:THEME_DEFAULT[k];return{a:h("a"),b:h("b"),ac:h("ac"),mu:h("mu"),glass:t.glass===true,fill:t.fill===true,glow:t.glow===true,refr:t.refr===true,classic:t.classic===true,bg:HEX.test(t.bg)?t.bg:""}}catch{return{...THEME_DEFAULT}}};
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
-function themeApply(t=themeGet()){const r=document.documentElement,st=r.style;st.setProperty("--bt",(lum(t.a)+lum(t.b))/2>.4?"#0a0a0f":"#ffffff");st.setProperty("--b1",t.a);st.setProperty("--b2",t.b);st.setProperty("--ac",t.ac);st.setProperty("--mu",t.mu);r.classList.toggle("lg",t.glass);r.classList.toggle("fill",t.fill);r.classList.toggle("glow",t.glow);r.classList.toggle("refr",t.refr);r.classList.toggle("classic",t.classic)}
+function themeApply(t=themeGet()){const r=document.documentElement,st=r.style;st.setProperty("--bt",(lum(t.a)+lum(t.b))/2>.4?"#0a0a0f":"#ffffff");st.setProperty("--b1",t.a);st.setProperty("--b2",t.b);st.setProperty("--ac",t.ac);st.setProperty("--mu",t.mu);r.classList.toggle("lg",t.glass);r.classList.toggle("fill",t.fill);r.classList.toggle("glow",t.glow);r.classList.toggle("refr",t.refr);r.classList.toggle("classic",t.classic);
+ /* Slides are always dark, so a very dark accent would vanish on them. */
+ st.setProperty("--on-dark",lum(t.ac)<.12?"#ffffff":t.ac);
+ for(const k of["--bg","--neu-surface"])t.bg?st.setProperty(k,t.bg):st.removeProperty(k);
+ bgPhoto()}
+/* ---------- Background: a colour or the person's own photo ---------- */
+const BG_KEY="moon:bgimg";
+function bgPhoto(){
+ let src="";try{src=localStorage.getItem(BG_KEY)||""}catch{}
+ let el=document.getElementById("xl-bg");
+ if(!src.startsWith("data:image/")){el?.remove();document.documentElement.classList.remove("has-photo");return}
+ if(!el){el=document.createElement("div");el.id="xl-bg";el.setAttribute("aria-hidden","true");document.body.prepend(el)}
+ el.style.backgroundImage=`linear-gradient(#0008,#0008),url("${src}")`;
+ document.documentElement.classList.add("has-photo");
+}
+/* The app's text is light, so a pale colour is darkened until it stays readable. */
+function darkEnough(h){let c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const hex=()=>"#"+c.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");while(lum(hex())>.06)c=c.map(v=>v*.9);return hex()}
+/* Photos are shrunk before saving so they fit in this device's storage. */
+async function setPhoto(file){
+ const img=await createImageBitmap(file),k=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");
+ c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+ localStorage.setItem(BG_KEY,c.toDataURL("image/jpeg",.8));bgPhoto();
+}
+const clearPhoto=()=>{try{localStorage.removeItem(BG_KEY)}catch{}bgPhoto()};
 function themeSet(p){const t={...themeGet(),...p};try{localStorage.setItem(THEME_KEY,JSON.stringify(t))}catch{}themeApply(t);return t}
 themeApply();
 /* ---------- views ---------- */
@@ -241,14 +265,14 @@ function savedView(){
 }
 
 let setTab="menu";
-const SET_TABS=[["account","Account"],["style","Style"],["buttons","Buttons"],["accent","Accent"],["info","Info colour"],["data","Data"],["about","About"]];
+const SET_TABS=[["account","Account"],["style","Style"],["background","Background"],["buttons","Buttons"],["accent","Accent"],["info","Info colour"],["data","Data"],["about","About"]];
 const switchRow=(id,label,hint,on)=>`<div class="set-row"><label for="${id}">${label}<small>${hint}</small></label><span class="switch"><input type="checkbox" id="${id}" ${on?"checked":""}><span></span></span></div>`;
 const swatchGrid=(id,list,cur)=>`<div class="swatches" id="${id}">${list.map(([n,c])=>`<button type="button" class="swatch${c.toLowerCase()===cur.toLowerCase()?" on":""}" data-c="${c}" style="--s1:${c};--s2:${c}"><i></i>${n}</button>`).join("")}</div>`;
 function settingsView(){
  const menu=setTab==="menu",cur=SET_TABS.find(([k])=>k===setTab);
  const head=menu?`<h1>Settings</h1><p class="mu">Make ${APP_NAME} yours. Everything is saved on this device.</p>`
   :`<button type="button" class="btn g set-back" data-t="menu">&lsaquo; Settings</button><h1>${cur?cur[1]:"Settings"}</h1>`;
- const SET_MENU={account:["star","Account","Profile, stats and level on this device"],style:["sliders","Style","Filled or outlined buttons, glass and motion"],buttons:["check","Buttons","Main and second button colours"],accent:["bolt","Accent","Colour for icons, chips and borders"],info:["tv","Info colour","Colour of secondary text"],data:["refresh","Data","Clear saved titles and cached catalog"],about:["film","About","Version, sources and credits"]};
+ const SET_MENU={account:["star","Account","Profile, stats and level on this device"],style:["sliders","Style","Filled or outlined buttons, glass and motion"],background:["film","Background","Background colour or your own photo"],buttons:["check","Buttons","Main and second button colours"],accent:["bolt","Accent","Colour for icons, chips and borders"],info:["tv","Info colour","Colour of secondary text"],data:["refresh","Data","Clear saved titles and cached catalog"],about:["film","About","Version, sources and credits"]};
  const list=menu?`<div class="set-menu">${SET_TABS.map(([k])=>{const [icon,n,d]=SET_MENU[k]||["star",k,""];return `<button type="button" class="set-menu-btn" data-t="${k}"><span class="sm-ic">${ic(icon)}</span><span class="sm-txt"><b>${n}</b><small>${d}</small></span><span class="sm-go">${ic("right")}</span></button>`}).join("")}</div>`:"";
  app.innerHTML=`<section class="set-page">${head}${list}<div id="setBody"></div></section>`;
  app.querySelector(".set-page").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;setTab=b.dataset.t;settingsView()};
@@ -266,6 +290,12 @@ function settingsBody(){
   ${switchRow("glowT","Border glow","A soft glow around coloured borders",t.glow)}
   <div class="set-row"><span></span><button class="btn g" id="resetTheme" type="button">Reset appearance</button></div></div>
   <div class="set-card"><h2>Motion &amp; effects</h2><p class="mu">3D depth, hover details and celebrations. All of them follow your accent colour.</p>${window.fxSettingsHTML?window.fxSettingsHTML():""}</div>${previewHTML()}`;
+ else if(setTab==="background")h=`<div class="set-card"><h2>Background colour</h2><p class="mu">Pale colours are darkened so text stays readable.</p>
+  ${swatchGrid("bgSw",BGS,t.bg||"")}<div class="set-row"><label for="cBg">Custom colour</label><input type="color" id="cBg" value="${t.bg||"#262c38"}"></div>
+  <div class="set-row"><span></span><button class="btn g" id="bgDefault" type="button">Default colour</button></div></div>
+  <div class="set-card"><h2>Background photo</h2><p class="mu">Your photo stays on this device. It is dimmed behind the app.</p>
+  <div class="set-row"><label for="bgFile">Choose a photo</label><input type="file" id="bgFile" accept="image/*"></div>
+  <p class="mu" id="bgMsg" role="status"></p><div class="set-row"><span></span><button class="btn g" id="bgRemove" type="button">Remove photo</button></div></div>`;
  else if(setTab==="buttons")h=`<div class="set-card"><h2>Button colour</h2><p class="mu">Picks the border and icon colour together, plus a second colour for filled buttons.</p>
   <div class="swatches" id="swatches">${PRESETS.map(([n,a,b])=>`<button type="button" class="swatch${t.a.toLowerCase()===a&&t.b.toLowerCase()===b?" on":""}" data-a="${a}" data-b="${b}" style="--s1:${a};--s2:${b}"><i></i>${n}</button>`).join("")}</div>
   <div class="set-row"><label for="cA">Main colour</label><input type="color" id="cA" value="${t.a}"></div>
@@ -288,7 +318,11 @@ function settingsBody(){
  if(setTab==="account"&&window.accountView)window.accountView($("#acctBox"));
  const on=(id,ev,fn)=>{const el=$("#"+id);if(el)el[ev]=fn};
  on("fillT","onchange",e=>themeSet({fill:e.target.checked}));on("glassT","onchange",e=>themeSet({glass:e.target.checked}));on("refrT","onchange",e=>themeSet({refr:e.target.checked}));on("classicT","onchange",e=>themeSet({classic:e.target.checked}));on("glowT","onchange",e=>themeSet({glow:e.target.checked}));if(window.fxSettingsBind)window.fxSettingsBind();
- on("resetTheme","onclick",()=>{themeSet(THEME_DEFAULT);settingsBody()});
+ on("resetTheme","onclick",()=>{clearPhoto();themeSet(THEME_DEFAULT);settingsBody()});
+ on("bgSw","onclick",e=>{const b=e.target.closest(".swatch");if(b){themeSet({bg:b.dataset.c});settingsBody()}});on("cBg","onchange",e=>{themeSet({bg:darkEnough(e.target.value)});settingsBody()});
+ on("bgDefault","onclick",()=>{themeSet({bg:""});settingsBody()});
+ on("bgFile","onchange",async e=>{const f=e.target.files?.[0];if(!f)return;const msg=$("#bgMsg");msg.textContent="Saving…";try{await setPhoto(f);msg.textContent="Photo set."}catch{msg.textContent="That photo couldn't be used. Try a JPG or PNG, or a smaller one."}});
+ on("bgRemove","onclick",()=>{clearPhoto();$("#bgMsg").textContent="Photo removed."});
  on("swatches","onclick",e=>{const b=e.target.closest(".swatch");if(!b)return;themeSet({a:b.dataset.a,b:b.dataset.b,ac:b.dataset.a});settingsBody()});
  on("cA","oninput",e=>themeSet({a:e.target.value,ac:e.target.value}));on("cB","oninput",e=>themeSet({b:e.target.value}));
  on("accSw","onclick",e=>{const b=e.target.closest(".swatch");if(b){themeSet({ac:b.dataset.c,a:b.dataset.c});settingsBody()}});on("cAc","oninput",e=>themeSet({ac:e.target.value,a:e.target.value}));
