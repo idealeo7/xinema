@@ -165,6 +165,7 @@
     button.disabled = false;
     button.textContent = initialLabel;
     resultsNode.hidden = true;
+    resultsNode.classList.add("xl-dl-overlay");
     resultsNode.innerHTML = "";
     resultsNode.removeAttribute("aria-busy");
 
@@ -182,7 +183,11 @@
       const providerChoices = '<div class="xl-dl-providers"><button class="xl-dl-provider on" type="button" data-provider="archive"><span class="xl-dl-provider-icon">↓</span><span><b>Licensed downloads</b><small>Public Domain / Creative Commons</small></span><span class="xl-dl-radio"></span></button><button class="xl-dl-provider" type="button" data-provider="watch"><span class="xl-dl-provider-icon">↗</span><span><b>Where to watch</b><small>Official availability search</small></span><span class="xl-dl-radio"></span></button></div>';
       resultsNode.innerHTML = '<div class="xl-dl-menu"><div class="xl-dl-menu-head"><span class="xl-dl-eyebrow">XINEMA DOWNLOADS</span><button class="xl-dl-close" type="button" aria-label="Close download menu">×</button></div><h3>Choose your download</h3><p class="xl-dl-note">'+(episodic ? 'Select a season and episode to continue.' : 'Choose a source for this title.')+'</p>'+seasons+episodes+providerChoices+'<button class="btn xl-dl-continue" type="button">Continue <span>→</span></button><div class="xl-dl-output" aria-live="polite"></div></div>';
       const menu = resultsNode.querySelector(".xl-dl-menu");
-      resultsNode.querySelector(".xl-dl-close").onclick = () => { resultsNode.hidden = true; };
+      const closeMenu = () => { resultsNode.hidden = true; document.removeEventListener("keydown", onEscape); };
+      const onEscape = event => { if (event.key === "Escape") closeMenu(); };
+      document.addEventListener("keydown", onEscape);
+      resultsNode.onclick = event => { if (event.target === resultsNode) closeMenu(); };
+      resultsNode.querySelector(".xl-dl-close").onclick = closeMenu;
       let provider = "archive";
       resultsNode.querySelectorAll("[data-provider]").forEach(choice => choice.onclick = () => {
         provider = choice.dataset.provider;
