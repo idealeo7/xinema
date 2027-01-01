@@ -113,7 +113,8 @@ fn main() -> wry::Result<()> {
     });
 }
 
-const EXTERNAL: [&str; 5] = [
+const EXTERNAL: [&str; 6] = [
+    "https://archive.org/download/",
     "https://github.com/idealeo7/x-lunar",
     "https://github.com/idealeo7/xinema/releases/",
     "https://github.com/idealeo7/x-lunar/issues/",

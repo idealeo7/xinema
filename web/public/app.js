@@ -140,23 +140,23 @@ const PRESETS=[["White","#ffffff","#cfd5e3"],["Gold","#f59e0b","#fde047"],["Viol
 const SOLIDS=[["White","#ffffff"],["Gold","#fde047"],["Cyan","#22d3ee"],["Violet","#a78bfa"],["Pink","#f472b6"],["Green","#4ade80"],["Orange","#fb923c"],["Red","#f87171"]];
 const INFOS=[["Default","#9a9ab0"],["Soft white","#d4d4e0"],["Silver","#b8c0cc"],["Warm","#c9b79c"],["Cool","#8fb4d9"],["Mint","#8fd1b4"],["Rose","#d9a0b5"],["Dim","#6f6f85"]];
 const BGS=[["Black","#000000"],["Slate","#262c38"],["Midnight","#0b1026"],["Plum","#1f1030"],["Forest","#0c2018"],["Wine","#2a0d14"],["Ocean","#08222e"],["Coffee","#231812"]];
-const THEME_DEFAULT={a:"#ffffff",b:"#cfd5e3",ac:"#ffffff",mu:"#9a9ab0",glass:false,refr:false,classic:false,fill:false,glow:false,bg:""};
-/* Glass tuning: one set for Pure liquid glass (lg) and one for Pure refraction (rf). glass.js reads them from CSS variables. */
-const GLASS_KEY="moon:glass";
-const GLASS_DEFAULT={lg:{scale:34,spread:.08,rim:.55,frost:8,sat:160},rf:{scale:34,spread:.08,rim:0}};
-const glassGet=()=>{let g={};try{g=JSON.parse(localStorage.getItem(GLASS_KEY))||{}}catch{}return{lg:{...GLASS_DEFAULT.lg,...g.lg},rf:{...GLASS_DEFAULT.rf,...g.rf}}};
+const THEME_DEFAULT={a:"#ffffff",b:"#cfd5e3",ac:"#ffffff",mu:"#9a9ab0",glass:false,classic:false,fill:false,glow:false,bg:""};
+/* Glass tuning for Liquid glass. glass.js reads them from CSS variables. Version 2 of the key resets the older, stronger settings. */
+const GLASS_KEY="moon:glass2";
+const GLASS_DEFAULT={lg:{scale:20,spread:.08,rim:.55,frost:8,sat:160}};
+const glassGet=()=>{let g={};try{g=JSON.parse(localStorage.getItem(GLASS_KEY))||{}}catch{}return{lg:{...GLASS_DEFAULT.lg,...g.lg}}};
 function glassSet(mode,p){const g=glassGet();g[mode]={...g[mode],...p};try{localStorage.setItem(GLASS_KEY,JSON.stringify(g))}catch{}glassApply()}
-function glassApply(){const r=document.documentElement,st=r.style,g=glassGet(),c=r.classList.contains("lg")?g.lg:g.rf;
+function glassApply(){const r=document.documentElement,st=r.style,g=glassGet(),c=g.lg;
  st.setProperty("--gl-scale",c.scale);st.setProperty("--gl-spread",c.spread);st.setProperty("--gl-rim",c.rim);
  st.setProperty("--gl-frost",`blur(${g.lg.frost}px) saturate(${g.lg.sat}%)`);
  window.XLGlass?.refresh?.()}
-/* A dropdown of sliders under the Liquid glass or Pure refraction switch. */
+/* A dropdown of sliders under the Liquid glass switch. */
 function glassDD(mode){const c=glassGet()[mode],lg=mode==="lg";
  const rows=[["scale","Refraction",0,60,1,c.scale],["spread","Colour fringe",0,.2,.01,c.spread],["rim","Rim light",0,1,.01,c.rim],...(lg?[["frost","Frost blur",0,20,1,c.frost],["sat","Saturation",100,200,5,c.sat]]:[])];
  return `<details class="glass-dd"><summary>${lg?"Liquid glass settings":"Refraction settings"}</summary>${rows.map(([k,l,mn,mx,stp,v])=>`<label class="gl-row"><span>${l}</span><output>${v}</output><input type="range" data-gl="${mode}" data-k="${k}" min="${mn}" max="${mx}" step="${stp}" value="${v}"></label>`).join("")}</details>`}
-const themeGet=()=>{try{const t={...THEME_DEFAULT,...JSON.parse(localStorage.getItem(THEME_KEY))},h=(k)=>HEX.test(t[k])?t[k]:THEME_DEFAULT[k];return{a:h("a"),b:h("b"),ac:h("ac"),mu:h("mu"),glass:t.glass===true,fill:t.fill===true,glow:t.glow===true,refr:t.refr===true,classic:t.classic===true,bg:HEX.test(t.bg)?t.bg:""}}catch{return{...THEME_DEFAULT}}};
+const themeGet=()=>{try{const t={...THEME_DEFAULT,...JSON.parse(localStorage.getItem(THEME_KEY))},h=(k)=>HEX.test(t[k])?t[k]:THEME_DEFAULT[k];return{a:h("a"),b:h("b"),ac:h("ac"),mu:h("mu"),glass:t.glass===true,fill:t.fill===true,glow:t.glow===true,classic:t.classic===true,bg:HEX.test(t.bg)?t.bg:""}}catch{return{...THEME_DEFAULT}}};
 const lum=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
-function themeApply(t=themeGet()){const r=document.documentElement,st=r.style;st.setProperty("--bt",(lum(t.a)+lum(t.b))/2>.4?"#0a0a0f":"#ffffff");st.setProperty("--b1",t.a);st.setProperty("--b2",t.b);st.setProperty("--ac",t.ac);st.setProperty("--mu",t.mu);r.classList.toggle("lg",t.glass);r.classList.toggle("fill",t.fill);r.classList.toggle("glow",t.glow);r.classList.toggle("refr",t.refr);r.classList.toggle("classic",t.classic);
+function themeApply(t=themeGet()){const r=document.documentElement,st=r.style;st.setProperty("--bt",(lum(t.a)+lum(t.b))/2>.4?"#0a0a0f":"#ffffff");st.setProperty("--b1",t.a);st.setProperty("--b2",t.b);st.setProperty("--ac",t.ac);st.setProperty("--mu",t.mu);r.classList.toggle("lg",t.glass);r.classList.toggle("fill",t.fill);r.classList.toggle("glow",t.glow);r.classList.toggle("classic",t.classic);
  /* Slides are always dark, so a very dark accent would vanish on them. */
  st.setProperty("--on-dark",lum(t.ac)<.12?"#ffffff":t.ac);
  for(const k of["--bg","--neu-surface"])t.bg?st.setProperty(k,t.bg):st.removeProperty(k);
@@ -286,7 +286,7 @@ function settingsView(){
  const menu=setTab==="menu",cur=SET_TABS.find(([k])=>k===setTab);
  const head=menu?`<h1>Settings</h1><p class="mu">Make ${APP_NAME} yours. Everything is saved on this device.</p>`
   :`<button type="button" class="btn g set-back" data-t="menu">&lsaquo; Settings</button><h1>${cur?cur[1]:"Settings"}</h1>`;
- const SET_MENU={account:["star","Account","Profile, stats and level on this device"],style:["sliders","Style","Filled or outlined buttons, glass and motion"],background:["film","Background","Background colour or your own photo"],buttons:["check","Buttons","Main and second button colours"],accent:["bolt","Accent","Colour for icons, chips and borders"],info:["tv","Info colour","Colour of secondary text"],data:["refresh","Data","Clear saved titles and cached catalog"],about:["film","About","Version, sources and credits"],report:["bolt","Report a problem","Playback, wrong info, layout, updates and more"]};
+ const SET_MENU={account:["star","Account","Profile, stats and level on this device"],style:["sliders","Style","Filled or outlined buttons, liquid glass and motion"],background:["film","Background","Background colour or your own photo"],buttons:["check","Buttons","Main and second button colours"],accent:["bolt","Accent","Colour for icons, chips and borders"],info:["tv","Info colour","Colour of secondary text"],data:["refresh","Data","Clear saved titles and cached catalog"],about:["film","About","Version, sources and credits"],report:["bolt","Report a problem","Playback, wrong info, layout, updates and more"]};
  const list=menu?`<div class="set-menu">${SET_TABS.map(([k])=>{const [icon,n,d]=SET_MENU[k]||["star",k,""];return `<button type="button" class="set-menu-btn" data-t="${k}"><span class="sm-ic">${ic(icon)}</span><span class="sm-txt"><b>${n}</b><small>${d}</small></span><span class="sm-go">${ic("right")}</span></button>`}).join("")}</div>`:"";
  app.innerHTML=`<section class="set-page">${head}${list}<div id="setBody"></div></section>`;
  app.querySelector(".set-page").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;setTab=b.dataset.t;settingsView()};
@@ -301,8 +301,6 @@ function settingsBody(){
   ${switchRow("fillT","Filled buttons","Colour the whole button instead of only its border",t.fill)}
   ${switchRow("glassT","Pure liquid glass","Clear glass bars, slideshow arrows and buttons with a real light edge",t.glass)}
   ${glassDD("lg")}
-  ${switchRow("refrT","Pure refraction buttons","Buttons that bend the light behind them, like real glass",t.refr)}
-  ${glassDD("rf")}
   ${switchRow("glowT","Border glow","A soft glow around coloured borders",t.glow)}
   <div class="set-row"><span></span><button class="btn g" id="resetTheme" type="button">Reset appearance</button></div></div>
   <div class="set-card"><h2>Motion &amp; effects</h2><p class="mu">3D depth, hover details and celebrations. All of them follow your accent colour.</p>${window.fxSettingsHTML?window.fxSettingsHTML():""}</div>${previewHTML()}`;
@@ -335,7 +333,7 @@ function settingsBody(){
  const cu=$("#chkUpd");if(cu)cu.onclick=async()=>{cu.disabled=true;cu.textContent="Checking...";const m=await(window.xlCheckUpdate?window.xlCheckUpdate(true):"");cu.disabled=false;cu.textContent="Check for updates";if(m)$("#verTxt").textContent=m};
  if(setTab==="account"&&window.accountView)window.accountView($("#acctBox"));
  const on=(id,ev,fn)=>{const el=$("#"+id);if(el)el[ev]=fn};
- on("fillT","onchange",e=>themeSet({fill:e.target.checked}));on("glassT","onchange",e=>themeSet({glass:e.target.checked}));on("refrT","onchange",e=>themeSet({refr:e.target.checked}));on("classicT","onchange",e=>themeSet({classic:e.target.checked}));on("glowT","onchange",e=>themeSet({glow:e.target.checked}));if(window.fxSettingsBind)window.fxSettingsBind();
+ on("fillT","onchange",e=>themeSet({fill:e.target.checked}));on("glassT","onchange",e=>themeSet({glass:e.target.checked}));on("classicT","onchange",e=>themeSet({classic:e.target.checked}));on("glowT","onchange",e=>themeSet({glow:e.target.checked}));if(window.fxSettingsBind)window.fxSettingsBind();
  on("resetTheme","onclick",()=>{clearPhoto();try{localStorage.removeItem(GLASS_KEY)}catch{}themeSet(THEME_DEFAULT);settingsBody()});
  document.querySelectorAll("input[data-gl]").forEach(inp=>inp.addEventListener("input",()=>{glassSet(inp.dataset.gl,{[inp.dataset.k]:parseFloat(inp.value)});inp.previousElementSibling.textContent=inp.value}));
  on("bgSw","onclick",e=>{const b=e.target.closest(".swatch");if(b){themeSet({bg:b.dataset.c});settingsBody()}});on("cBg","onchange",e=>{themeSet({bg:darkEnough(e.target.value)});settingsBody()});

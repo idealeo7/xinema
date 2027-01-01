@@ -10,7 +10,8 @@ Xinema is a free, ad-filtered app for browsing and watching anime, movies and se
 - **Rankings and calendar:** ranked anime lists and a simulcast calendar.
 - **Your library:** save titles, continue where you left off, and see a saved list by type.
 - **Streaks and badges:** a daily streak, XP and badges, kept on this device.
-- **Look:** accent colours, background colour or photo, classic, filled, liquid-glass and pure-refraction button styles, with tuning sliders. Motion effects have switches in Settings.
+- **Look:** accent colours, background colour or photo, classic, filled and liquid-glass button styles, with a tuning slider. Motion effects have switches in Settings.
+- **Downloads:** free films from the Internet Archive (public domain or freely licensed) can be downloaded from their watch page.
 - **Reports:** Settings → Report a problem opens a pre-filled GitHub issue.
 - **Updates:** the app tells you when a newer build is out and links to the download.
 - **Ad filtering:** blocks known ad and tracker hosts on Android, Windows and iOS.

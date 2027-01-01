@@ -5,7 +5,7 @@ const KEY="xl:welcome",BUILD=String(window.XL_BUILD||""),INSTA="https://www.inst
 const IG='<svg class="xn-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor" stroke="none"/></svg>';
 const STAR='<svg class="xn-ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
 try{if(localStorage.getItem(KEY)===BUILD)return}catch{return}
-const NEW=["Liquid glass: no borders, sharper rim light","Linux and iOS builds, with a GPL-3.0 licence","Follow on Instagram or star the app on GitHub from here","Text now fits small screens and large font settings"];
+const NEW=["Liquid glass is clearer: less bending of the content behind it","Download free films from the Internet Archive (public domain)","Pure refraction buttons removed; liquid glass stays"];
 function show(){
  // Wait for the launch splash, and never stack on the update notice.
  if(document.getElementById("boot")||document.getElementById("xl-upd"))return setTimeout(show,300);

@@ -192,12 +192,15 @@ function mountStreamLab(box,info,j){
  }
  const S={cur:null,dead:false,skip:new Set(),lastT:0,played:false,t0:0,timer:0,stallT:0,startT:0,abort:new AbortController(),testing:false};
  box.innerHTML=`<div class="player"><video id="mv" controls playsinline preload="metadata" poster="${esc(info.cover)}"></video><div class="player-ov" id="pov"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"><span class="ml-logo"><img src="icons/icon.png" alt=""></span></span></span></span><b id="povT">Testing servers…</b></div></div>
- <div class="srv-panel" hidden><div class="srv-head"><div><b>Streaming servers</b><small id="srvSum">Testing ${cands.length} sources…</small></div><button class="btn g" id="retest">Re-test</button></div><div class="srv-list" id="srvList"></div></div>`;
+ <div class="srv-panel" hidden><div class="srv-head"><div><b>Streaming servers</b><small id="srvSum">Testing ${cands.length} sources…</small></div><button class="btn g" id="retest">Re-test</button></div><div class="srv-list" id="srvList"></div></div>
+ <a class="btn g dl-film" id="dlFilm" hidden target="_blank" rel="noopener noreferrer nofollow">Download film</a>`;
  const video=box.querySelector("#mv"),pov=box.querySelector("#pov"),povT=box.querySelector("#povT"),sum=box.querySelector("#srvSum"),list=box.querySelector("#srvList");
  const bestOf=()=>cands.filter(c=>c.status==="ok"&&!S.skip.has(c.k)).sort((a,b)=>streamScore(b)-streamScore(a))[0];
  const chip=c=>c.status==="wait"?'<span class="chip">Queued</span>':c.status==="test"?'<span class="chip t">Testing…</span>':c.status==="ok"?`<span class="chip ok">${c.mbps!=null?c.mbps.toFixed(1)+" Mbps · ":""}${Math.round(c.ttfb)} ms</span>`:`<span class="chip bad">${esc(c.err||"Failed")}</span>`;
  function render(){
   const b=bestOf();
+  /* Download: only for free films hosted on the Internet Archive (public domain or freely licensed). Links to the file itself. */
+  const dl=box.querySelector("#dlFilm");if(dl){if(b?.url){dl.href=b.url;dl.hidden=false}else dl.hidden=true}
   list.innerHTML=cands.map(c=>`<div class="srv ${c.status} ${S.cur===c?"cur":""}"><div class="si"><b>${esc(c.host)}</b><small>${[esc(c.fileLabel),c.size&&fmtSize(c.size),b===c&&c.status==="ok"&&"<em>Best</em>"].filter(Boolean).join(" · ")}</small></div>${chip(c)}<button class="btn g use" data-k="${c.k}" ${c.status!=="ok"?"disabled":""}>${S.cur===c?"Playing":"Use"}</button></div>`).join("");
  }
  function start(c,{resume=false,t=0}={}){

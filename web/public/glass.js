@@ -63,7 +63,7 @@ function build(el){
  }
  const base=+el.dataset.scale||c.scale;
  const o={w,h,r,f,d,sp,base,key};live.set(el,o);bend(o,1);
- /* --lg-frost adds the soft blur of Liquid Glass. Pure refraction leaves it unset: lens only. */
+ /* --lg-frost adds the soft blur of Liquid Glass. */
  el.style.backdropFilter=`url(#${id}) ${getComputedStyle(el).getPropertyValue("--lg-frost")}`;
 }
 function bend(o,k){o.d.forEach((m,i)=>m.setAttribute("scale",(o.base*o.sp[i]*k).toFixed(1)))}
@@ -98,6 +98,6 @@ window.XLGlass={
  /* Called by app.js after a glass setting changes: lenses are rebuilt with the new values. */
  refresh(){if(sel)scan(sel,isOn())}
 };
-/* In the app: the "Pure refraction buttons" and "Liquid glass" settings. Filled buttons keep their own look, so they are left out. */
-if(document.getElementById("app"))window.XLGlass.watch("html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled),html.lg #top,html.lg #tabs,html.lg .hs-nav");
+/* In the app: the "Liquid glass" setting. Filled buttons keep their own look, so they are left out. */
+if(document.getElementById("app"))window.XLGlass.watch("html.lg:not(.fill) .btn:not(:disabled),html.lg #top,html.lg #tabs,html.lg .hs-nav");
 })();

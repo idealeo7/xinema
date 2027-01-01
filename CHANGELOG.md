@@ -1,5 +1,10 @@
 # Changelog
 
+## Build 29
+- Liquid glass: the refraction is less strong, so content behind the glass is no longer stretched.
+- Pure refraction buttons option removed. Liquid glass is the only glass style.
+- Download for free films from the Internet Archive (public domain or freely licensed).
+
 ## Build 28 (Linux, iOS and legal files)
 - Licence: GNU GPL v3.0 (`LICENSE`), with third-party credits in `NOTICE.md`.
 - Liquid glass: no borders on glass bars and buttons. The rim light comes from the lens itself, with a sharper glint and a depth that follows the element's size. The pointer glint is a soft glow, not a stroke.

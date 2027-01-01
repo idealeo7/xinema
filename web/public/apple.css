@@ -25,17 +25,16 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sys
  html.lg #top,html.lg #tabs,html.lg .hs-nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface-elevated);border:1px solid var(--border-strong)}
 }
 
-/* Tier 2: Pure refraction buttons. Completely clear: no tint, frost, border, highlight or shadow.
-   glass.js bends the backdrop at the rim, and that is the only thing that shows the button's shape. */
-html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled):not([data-trap]){color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.75);border:0;background:none;box-shadow:none;
+/* Liquid glass buttons: clear, no border or shadow. glass.js bends the backdrop at the rim. */
+html.lg:not(.fill) .btn:not(:disabled):not([data-trap]){color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.75);border:0;background:none;box-shadow:none;
  transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
-html.refr .btn:not(:disabled):hover,html.lg:not(.fill) .btn:not(:disabled):not([data-trap]):hover{background:none;box-shadow:none}
+html.lg:not(.fill) .btn:not(:disabled):not([data-trap]):hover{background:none;box-shadow:none}
 html.lg:not(.fill) .btn:not(:disabled):not([data-trap]):hover{transform:scale(1.02)}
-html.refr .btn:not(:disabled):active,html.lg:not(.fill) .btn:not(:disabled):not([data-trap]):active{transform:scale(.96);box-shadow:none;transition-duration:.1s}
-@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled):not([data-trap]){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface-elevated,#1c1c20);border:1px solid var(--border-strong,#fff6)}}
-@media(prefers-reduced-motion:reduce){html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled):not([data-trap]){transition:none}}
+html.lg:not(.fill) .btn:not(:disabled):not([data-trap]):active{transform:scale(.96);box-shadow:none;transition-duration:.1s}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.lg:not(.fill) .btn:not(:disabled):not([data-trap]){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface-elevated,#1c1c20);border:1px solid var(--border-strong,#fff6)}}
+@media(prefers-reduced-motion:reduce){html.lg:not(.fill) .btn:not(:disabled):not([data-trap]){transition:none}}
 
-/* Liquid glass and refraction settings: a dropdown under each switch on the Style tab */
+/* Liquid glass settings: a dropdown under the switch on the Style tab */
 .glass-dd{margin:-4px 0 14px}
 .glass-dd>summary{cursor:pointer;list-style:none;padding:8px 0;color:var(--ac);font-weight:600;display:flex;align-items:center;gap:8px}
 .glass-dd>summary::-webkit-details-marker{display:none}
