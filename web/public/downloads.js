@@ -66,7 +66,7 @@
     return files.filter(file => {
       const name = String(file.name || "");
       const size = Number(file.size) || 0;
-      return name && allowed.test(name) && file.private !== "true" &&
+      return name && allowed.test(name) && file.private !== true && file.private !== "true" &&
         !/sample|trailer|preview|teaser|thumbnail|poster/i.test(name) &&
         (!size || size >= 5 * 1024 * 1024);
     }).sort((a, b) => (Number(b.size) || 0) - (Number(a.size) || 0)).slice(0, 5);
@@ -134,7 +134,7 @@
     return work;
   }
   function noMatchText(category) {
-    return "No verified public-domain or Creative Commons download was found for this " +
+    return "No download with explicit Public Domain or Creative Commons license metadata was found for this " +
       (category || "title") + ". Try the creator's official download option if one is available.";
   }
   function renderResults(node, items, category) {
@@ -150,7 +150,7 @@
       ).join("");
       return '<section class="xl-dl-entry"><div class="xl-dl-title">' + esc(item.title) +
         (item.year ? ' <span>(' + item.year + ')</span>' : "") +
-        '</div><p class="xl-dl-license">Openly licensed · ' + license +
+        '</div><p class="xl-dl-license">Open license metadata · ' + license +
         ' · <a href="' + esc(IA + "/details/" + encodeURIComponent(item.identifier)) +
         '" target="_blank" rel="noopener noreferrer nofollow">Internet Archive</a></p>' +
         '<div class="xl-dl-links">' + links + '</div></section>';
@@ -159,10 +159,16 @@
   function mount(button, resultsNode, options) {
     if (!button || !resultsNode) return;
     const opts = Object.assign({}, options || {});
+    const initialLabel = opts.buttonLabel || (/episode/i.test(opts.category || "") ? "↓ Download episode" : "↓ Download");
+    button.disabled = false;
+    button.textContent = initialLabel;
+    resultsNode.hidden = true;
+    resultsNode.innerHTML = "";
+    resultsNode.removeAttribute("aria-busy");
     button.onclick = async () => {
       resultsNode.hidden = false;
       resultsNode.setAttribute("aria-busy", "true");
-      resultsNode.innerHTML = '<p class="xl-dl-note">Searching public-domain and Creative Commons downloads…</p>';
+      resultsNode.innerHTML = '<p class="xl-dl-note">Searching for explicitly licensed downloads…</p>';
       button.disabled = true;
       try {
         const items = await findDownloads(opts);
@@ -171,7 +177,7 @@
         resultsNode.innerHTML = '<p class="xl-dl-note">Could not check downloads right now. Check your connection and try again.</p>';
       } finally {
         button.disabled = false;
-        button.textContent = "Search downloads";
+        button.textContent = opts.searchAgainLabel || "Search downloads";
         resultsNode.setAttribute("aria-busy", "false");
       }
     };
