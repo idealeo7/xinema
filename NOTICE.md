@@ -17,7 +17,7 @@ Each service below belongs to its owner and has its own terms. Names are used on
 | AnyPlay (anyplay.stream) | Movie and series catalogue |
 | TMDB (themoviedb.org) | Artwork and metadata |
 | MyMemory (mymemory.translated.net) | On-demand description translation |
-| Internet Archive (archive.org) | Public-domain films |
+| Internet Archive (archive.org) | Download lookup for items whose metadata declares a Public Domain or Creative Commons license |
 | Third-party embed players | Playback; their availability and legality depend on each provider |
 
 ## Code and ideas
