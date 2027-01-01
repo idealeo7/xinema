@@ -12,9 +12,10 @@ mod adblock;
 use adblock::Filter;
 use include_dir::{include_dir, Dir};
 use std::borrow::Cow;
+use std::time::{Duration, Instant};
 use tao::{
     dpi::LogicalSize,
-    event::{Event, WindowEvent},
+    event::{Event, StartCause, WindowEvent},
     event_loop::{ControlFlow, EventLoop},
     window::{Fullscreen, WindowBuilder},
 };
@@ -86,20 +87,36 @@ fn main() -> wry::Result<()> {
     start_blocker(&webview, filter);
     start_f11(&webview, key_window);
 
-    let _webview = webview;
+    // Closing: let the page play its short exit (see splash.js), then quit. A second close quits at once.
+    let mut closing: Option<Instant> = None;
     event_loop.run(move |event, _, control_flow| {
-        *control_flow = ControlFlow::Wait;
-        if let Event::WindowEvent {
-            event: WindowEvent::CloseRequested,
-            ..
-        } = event
-        {
-            *control_flow = ControlFlow::Exit;
+        *control_flow = closing.map_or(ControlFlow::Wait, ControlFlow::WaitUntil);
+        match event {
+            Event::WindowEvent {
+                event: WindowEvent::CloseRequested,
+                ..
+            } => {
+                if closing.is_some() {
+                    *control_flow = ControlFlow::Exit;
+                } else {
+                    let _ = webview.evaluate_script("window.xlClosing&&window.xlClosing()");
+                    let end = Instant::now() + Duration::from_millis(420);
+                    closing = Some(end);
+                    *control_flow = ControlFlow::WaitUntil(end);
+                }
+            }
+            Event::NewEvents(StartCause::ResumeTimeReached { .. }) if closing.is_some() => {
+                *control_flow = ControlFlow::Exit;
+            }
+            _ => {}
         }
     });
 }
 
-const EXTERNAL: [&str; 2] = [
+const EXTERNAL: [&str; 5] = [
+    "https://github.com/idealeo7/x-lunar",
+    "https://github.com/idealeo7/xinema/releases/",
+    "https://github.com/idealeo7/x-lunar/issues/",
     "https://github.com/idealeo7/x-lunar/releases/",
     "https://www.instagram.com/haisam.munir",
 ];

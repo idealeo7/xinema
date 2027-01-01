@@ -21,7 +21,7 @@ function show(info){
   <div class="xu-acts"><a class="btn" id="xuGo" href="${APK}" target="_blank" rel="noopener">Download update</a><button class="btn g" id="xuLater" type="button">Later</button></div>
   <small class="mu">${PC?"After downloading, close Xinema and run the setup file.":"After downloading, open the file to install. If Android asks, uninstall the old version first."}</small></div>`;
  document.body.append(d);
- const close=()=>d.remove();
+ const close=()=>{d.classList.add("leaving");setTimeout(()=>d.remove(),180)};
  d.querySelector("#xuLater").onclick=()=>{try{localStorage.setItem(DKEY,JSON.stringify({n:info.n,at:Date.now()}))}catch{}close()};
  d.querySelector("#xuGo").addEventListener("click",()=>setTimeout(close,300));
  d.addEventListener("click",e=>{if(e.target===d)d.querySelector("#xuLater").click()});

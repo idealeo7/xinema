@@ -124,11 +124,6 @@ html.glow .hs-nav{box-shadow:0 0 14px color-mix(in srgb,var(--b1) 50%,transparen
 .ml-bar{width:150px;height:3px;border-radius:3px;background:#ffffff1a;overflow:hidden;margin-top:12px}
 .ml-bar:after{content:"";display:block;height:100%;width:42%;background:linear-gradient(90deg,transparent,var(--b1),var(--b2),transparent);animation:ml-bar 1.15s ease-in-out infinite}
 @keyframes ml-bar{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
-#boot{position:fixed;inset:0;z-index:200;display:grid;place-content:center;justify-items:center;gap:6px;background:radial-gradient(60% 50% at 50% 42%,color-mix(in srgb,var(--b1) 20%,#050508),#050508 72%);transition:opacity .6s ease,transform .8s cubic-bezier(.7,0,.3,1),visibility 0s .8s;animation:boot-failsafe 0s linear 7s forwards}
-#boot .ml-scene{transform:scale(1.4);margin:30px 0 20px;transition:transform .8s cubic-bezier(.7,0,.3,1)}
-#boot.out{opacity:0;visibility:hidden;pointer-events:none;transform:scale(1.12)}
-#boot.out .ml-scene{transform:scale(2.6)}
-@keyframes boot-failsafe{to{opacity:0;visibility:hidden;pointer-events:none}}
 
 /* ---------- Ambient 3D orbs, scroll reveal, tab flip ---------- */
 .fx-orbs{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
@@ -238,7 +233,6 @@ html.no3d .brand .wm.big{transform:none}
 
 /* ---- Xinema loader: silver moon with the orbiting rings kept ---- */
 .ml-scene .ml-moon{background:radial-gradient(circle at 32% 28%,#fff 0,#e9ecf2 36%,#aab1bf 74%,#7d8493 100%)!important;box-shadow:inset -10px -12px 22px #0004,0 0 36px -4px #ffffff66,0 0 90px -12px #ffffff40!important}
-#boot .ml-scene .ml-moon{background:radial-gradient(circle at 32% 28%,#1b1d27 0,#0b0b11 72%)!important;box-shadow:inset -10px -12px 22px #000a,0 0 36px -4px #d7dbe455,0 0 90px -12px #8b92a055!important}
 .ml-scene .ml-ring{--rc:#d7dbe4!important}
 .ml-scene .ml-ring.r2{--rc:#8b92a0!important}
 .ml-scene .ml-ring.r3{--rc:#ffffff!important}

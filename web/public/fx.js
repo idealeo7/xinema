@@ -146,14 +146,14 @@ document.addEventListener("pointerup",endLP,{passive:true});document.addEventLis
 document.addEventListener("click",e=>{if(Date.now()<suppress&&e.target.closest?.("a.card")){e.preventDefault();e.stopPropagation()}},true);
 document.addEventListener("contextmenu",e=>{if(matchMedia("(hover: none)").matches&&e.target.closest?.("a.card"))e.preventDefault()});
 
-/* ---------- Launch splash: leaves once the first screen has content (min 1.3s, max 4.2s after navigation start) ---------- */
+/* ---------- Launch splash: leaves once the first screen has content (min 0.9s, max 4.2s after navigation start) ---------- */
 {
  const boot=document.getElementById("boot");
  if(boot){
   let done=false;
-  const finish=()=>{if(done)return;done=true;boot.classList.add("out");setTimeout(()=>boot.remove(),950)};
+  const finish=()=>{if(done)return;done=true;boot.classList.add("out");setTimeout(()=>boot.remove(),400)};
   const ready=()=>{const a=document.getElementById("app");return !!(a&&a.children.length&&!a.querySelector(".loading-screen"))};
-  const check=()=>{if(done)return;const t=performance.now();if((ready()&&t>=1300)||t>=4200)return finish();setTimeout(check,100)};
+  const check=()=>{if(done)return;const t=performance.now();if((ready()&&t>=900)||t>=4200)return finish();setTimeout(check,100)};
   check();
  }
 }

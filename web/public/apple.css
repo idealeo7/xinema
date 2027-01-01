@@ -32,7 +32,7 @@ h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,sys
 html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled):not([data-trap]){color:#fff;text-shadow:0 1px 3px rgb(0 0 0/.75);border:0;background:none;box-shadow:none;
  transition:transform .45s cubic-bezier(.34,1.56,.64,1)}
 html.refr .btn:not(:disabled):hover,html.lg:not(.fill) .btn:not(:disabled):not([data-trap]):hover{background:none;box-shadow:none}
-html.lg:not(.fill) .btn:not(:disabled):not([data-trap]):hover{transform:scale(1.03)}
+html.lg:not(.fill) .btn:not(:disabled):not([data-trap]):hover{transform:scale(1.02)}
 html.refr .btn:not(:disabled):active,html.lg:not(.fill) .btn:not(:disabled):not([data-trap]):active{transform:scale(.96);box-shadow:none;transition-duration:.1s}
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled):not([data-trap]){-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surface-elevated,#1c1c20);border:1px solid var(--border-strong,#fff6)}}
 @media(prefers-reduced-motion:reduce){html.refr .btn:not(:disabled),html.lg:not(.fill) .btn:not(:disabled):not([data-trap]){transition:none}}

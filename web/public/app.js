@@ -279,14 +279,14 @@ function savedView(){
 }
 
 let setTab="menu";
-const SET_TABS=[["account","Account"],["style","Style"],["background","Background"],["buttons","Buttons"],["accent","Accent"],["info","Info colour"],["data","Data"],["about","About"]];
+const SET_TABS=[["account","Account"],["style","Style"],["background","Background"],["buttons","Buttons"],["accent","Accent"],["info","Info colour"],["data","Data"],["report","Report"],["about","About"]];
 const switchRow=(id,label,hint,on)=>`<div class="set-row"><label for="${id}">${label}<small>${hint}</small></label><span class="switch"><input type="checkbox" id="${id}" ${on?"checked":""}><span></span></span></div>`;
 const swatchGrid=(id,list,cur)=>`<div class="swatches" id="${id}">${list.map(([n,c])=>`<button type="button" class="swatch${c.toLowerCase()===cur.toLowerCase()?" on":""}" data-c="${c}" style="--s1:${c};--s2:${c}"><i></i>${n}</button>`).join("")}</div>`;
 function settingsView(){
  const menu=setTab==="menu",cur=SET_TABS.find(([k])=>k===setTab);
  const head=menu?`<h1>Settings</h1><p class="mu">Make ${APP_NAME} yours. Everything is saved on this device.</p>`
   :`<button type="button" class="btn g set-back" data-t="menu">&lsaquo; Settings</button><h1>${cur?cur[1]:"Settings"}</h1>`;
- const SET_MENU={account:["star","Account","Profile, stats and level on this device"],style:["sliders","Style","Filled or outlined buttons, glass and motion"],background:["film","Background","Background colour or your own photo"],buttons:["check","Buttons","Main and second button colours"],accent:["bolt","Accent","Colour for icons, chips and borders"],info:["tv","Info colour","Colour of secondary text"],data:["refresh","Data","Clear saved titles and cached catalog"],about:["film","About","Version, sources and credits"]};
+ const SET_MENU={account:["star","Account","Profile, stats and level on this device"],style:["sliders","Style","Filled or outlined buttons, glass and motion"],background:["film","Background","Background colour or your own photo"],buttons:["check","Buttons","Main and second button colours"],accent:["bolt","Accent","Colour for icons, chips and borders"],info:["tv","Info colour","Colour of secondary text"],data:["refresh","Data","Clear saved titles and cached catalog"],about:["film","About","Version, sources and credits"],report:["bolt","Report a problem","Playback, wrong info, layout, updates and more"]};
  const list=menu?`<div class="set-menu">${SET_TABS.map(([k])=>{const [icon,n,d]=SET_MENU[k]||["star",k,""];return `<button type="button" class="set-menu-btn" data-t="${k}"><span class="sm-ic">${ic(icon)}</span><span class="sm-txt"><b>${n}</b><small>${d}</small></span><span class="sm-go">${ic("right")}</span></button>`}).join("")}</div>`:"";
  app.innerHTML=`<section class="set-page">${head}${list}<div id="setBody"></div></section>`;
  app.querySelector(".set-page").onclick=e=>{const b=e.target.closest("button[data-t]");if(!b)return;setTab=b.dataset.t;settingsView()};
@@ -325,11 +325,13 @@ function settingsBody(){
  else if(setTab==="data")h=`<div class="set-card"><h2>Data</h2><p class="mu">Your Library and watch progress live only on this device.</p>
   <div class="set-row"><label>Saved titles &amp; continue watching</label><button class="btn g" id="clrLib" type="button">Clear</button></div>
   <div class="set-row"><label>Cached catalog data</label><button class="btn g" id="clrCache" type="button">Clear cache</button></div></div>`;
+ else if(setTab==="report")h=window.xlReportHTML?window.xlReportHTML():"";
  else h=`<div class="set-card about"><div class="info-logo"><img src="icons/icon.png" alt=""></div><h2>${APP_NAME}</h2><p class="mu">Anime, movies &amp; series.</p>
   <div class="info-card"><p><b>OWNER :</b> HAISAM</p><p><b>INSTAGRAM :</b> <a href="https://www.instagram.com/haisam.munir" target="_blank" rel="noopener noreferrer">@haisam.munir</a></p><p><a class="btn g" href="https://www.instagram.com/haisam.munir" target="_blank" rel="noopener noreferrer">Open Instagram</a></p><p><b>MADE IN 2026</b></p><p class="mu">${APP_NAME} uses public endpoints and does not require an account.</p></div>
   <div class="info-card"><div class="set-row"><label>App version<small id="verTxt">${window.xlBuild?"Build "+window.xlBuild:"Web version"}</small></label><button class="btn g" id="chkUpd" type="button">Check for updates</button></div></div>
   <h2>Sources</h2><ul class="info-list"><li>Anime catalog: AniList, with Jikan (MyAnimeList) as automatic backup.</li><li>Movie &amp; series catalog: Cinemeta and AnyPlay public APIs (no API key).</li><li>Playback: third-party streaming embeds; availability may vary by title and region.</li><li>Free public-domain films come from the Internet Archive.</li><li>Parallel requests plus in-memory and service-worker caching.</li></ul></div>`;
  body.innerHTML=h;
+ if(setTab==="report")window.xlReportBind?.(body);
  const cu=$("#chkUpd");if(cu)cu.onclick=async()=>{cu.disabled=true;cu.textContent="Checking...";const m=await(window.xlCheckUpdate?window.xlCheckUpdate(true):"");cu.disabled=false;cu.textContent="Check for updates";if(m)$("#verTxt").textContent=m};
  if(setTab==="account"&&window.accountView)window.accountView($("#acctBox"));
  const on=(id,ev,fn)=>{const el=$("#"+id);if(el)el[ev]=fn};
@@ -382,7 +384,8 @@ document.addEventListener("pointerdown",e=>{if(!sBox.hidden&&!e.target.closest?.
 $("#sf").onsubmit=e=>{e.preventDefault();setSearch(false);location.hash="#/search?q="+encodeURIComponent($("#q").value)};
 addEventListener("hashchange",()=>setSearch(false));
 addEventListener("hashchange",()=>{route();scrollTo(0,0)});
-route();
+/* The other deferred scripts define some pages (calendar, rankings, profile): route after all have run. */
+addEventListener("DOMContentLoaded",route,{once:true});
 /* The Windows app already has its files inside the .exe, so a service worker there only serves stale copies.
    Windows serves them from http://xlunar.localhost, which would otherwise pass the "http" test. */
 if("serviceWorker"in navigator&&location.protocol.startsWith("http")){
