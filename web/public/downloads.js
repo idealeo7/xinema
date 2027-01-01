@@ -159,27 +159,73 @@
   function mount(button, resultsNode, options) {
     if (!button || !resultsNode) return;
     const opts = Object.assign({}, options || {});
-    const initialLabel = opts.buttonLabel || (/episode/i.test(opts.category || "") ? "↓ Download episode" : "↓ Download");
+    const category = String(opts.category || "").toLowerCase();
+    const episodic = /series|episode/.test(category);
+    const initialLabel = opts.buttonLabel || (/episode/i.test(category) ? "↓ Download episode" : "↓ Download");
     button.disabled = false;
     button.textContent = initialLabel;
     resultsNode.hidden = true;
     resultsNode.innerHTML = "";
     resultsNode.removeAttribute("aria-busy");
-    button.onclick = async () => {
-      resultsNode.hidden = false;
-      resultsNode.setAttribute("aria-busy", "true");
-      resultsNode.innerHTML = '<p class="xl-dl-note">Searching for explicitly licensed downloads…</p>';
-      button.disabled = true;
-      try {
-        const items = await findDownloads(opts);
-        renderResults(resultsNode, items, opts.category);
-      } catch (_) {
-        resultsNode.innerHTML = '<p class="xl-dl-note">Could not check downloads right now. Check your connection and try again.</p>';
-      } finally {
-        button.disabled = false;
-        button.textContent = opts.searchAgainLabel || "Search downloads";
-        resultsNode.setAttribute("aria-busy", "false");
-      }
+
+    function selectOptions(count, firstLabel) {
+      return '<option value="">'+esc(firstLabel)+'</option>' +
+        Array.from({length:count}, (_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join("");
+    }
+    button.onclick = () => {
+      const wasOpen = !resultsNode.hidden;
+      resultsNode.hidden = wasOpen;
+      if (wasOpen) return;
+      resultsNode.setAttribute("aria-busy", "false");
+      const seasons = episodic ? '<label class="xl-dl-field"><span>Season</span><select class="xl-dl-select" id="xlDlSeason" required>'+selectOptions(30,"Choose season")+'</select></label>' : "";
+      const episodes = episodic ? '<label class="xl-dl-field"><span>Episode</span><select class="xl-dl-select" id="xlDlEpisode" required>'+selectOptions(100,"Choose episode")+'</select></label>' : "";
+      const providerChoices = '<div class="xl-dl-providers"><button class="xl-dl-provider on" type="button" data-provider="archive"><span class="xl-dl-provider-icon">↓</span><span><b>Licensed downloads</b><small>Public Domain / Creative Commons</small></span><span class="xl-dl-radio"></span></button><button class="xl-dl-provider" type="button" data-provider="watch"><span class="xl-dl-provider-icon">↗</span><span><b>Where to watch</b><small>Official availability search</small></span><span class="xl-dl-radio"></span></button></div>';
+      resultsNode.innerHTML = '<div class="xl-dl-menu"><div class="xl-dl-menu-head"><span class="xl-dl-eyebrow">XINEMA DOWNLOADS</span><button class="xl-dl-close" type="button" aria-label="Close download menu">×</button></div><h3>Choose your download</h3><p class="xl-dl-note">'+(episodic ? 'Select a season and episode to continue.' : 'Choose a source for this title.')+'</p>'+seasons+episodes+providerChoices+'<button class="btn xl-dl-continue" type="button">Continue <span>→</span></button><div class="xl-dl-output" aria-live="polite"></div></div>';
+      const menu = resultsNode.querySelector(".xl-dl-menu");
+      resultsNode.querySelector(".xl-dl-close").onclick = () => { resultsNode.hidden = true; };
+      let provider = "archive";
+      resultsNode.querySelectorAll("[data-provider]").forEach(choice => choice.onclick = () => {
+        provider = choice.dataset.provider;
+        resultsNode.querySelectorAll("[data-provider]").forEach(x => x.classList.toggle("on",x===choice));
+      });
+      resultsNode.querySelector(".xl-dl-continue").onclick = async () => {
+        const seasonNode = resultsNode.querySelector("#xlDlSeason");
+        const episodeNode = resultsNode.querySelector("#xlDlEpisode");
+        if (episodic && (!seasonNode.value || !episodeNode.value)) {
+          const note = resultsNode.querySelector(".xl-dl-output");
+          note.innerHTML = '<p class="xl-dl-note">Choose both a season and an episode first.</p>';
+          if (!seasonNode.value) seasonNode.focus(); else episodeNode.focus();
+          return;
+        }
+        if (provider === "watch") {
+          const query = String(opts.title || opts.queryTitle || "").trim() +
+            (episodic ? " season " + seasonNode.value + " episode " + episodeNode.value : "");
+          const url = "https://www.justwatch.com/us/search?q=" + encodeURIComponent(query);
+          window.open(url,"_blank","noopener,noreferrer");
+          return;
+        }
+        const output = resultsNode.querySelector(".xl-dl-output");
+        output.innerHTML = '<p class="xl-dl-note">Checking explicitly licensed files…</p>';
+        resultsNode.setAttribute("aria-busy","true");
+        const continueButton = resultsNode.querySelector(".xl-dl-continue");
+        continueButton.disabled = true;
+        try {
+          const items = await findDownloads(opts);
+          renderResults(output, items, opts.category);
+          if (episodic) {
+            const picked = document.createElement("p");
+            picked.className = "xl-dl-note";
+            picked.textContent = "Selected season " + seasonNode.value + ", episode " + episodeNode.value + ". Only openly licensed matching files are listed below.";
+            output.prepend(picked);
+          }
+        } catch (_) {
+          output.innerHTML = '<p class="xl-dl-note">Could not check downloads right now. Check your connection and try again.</p>';
+        } finally {
+          resultsNode.setAttribute("aria-busy","false");
+          continueButton.disabled = false;
+          continueButton.innerHTML = 'Check again <span>↻</span>';
+        }
+      };
     };
   }
   window.XLDownloads = { mount: mount, isOpenLicense: isOpenLicense };
