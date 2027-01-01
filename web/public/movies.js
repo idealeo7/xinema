@@ -531,7 +531,8 @@ async function animeWatch(id,m,token){
  if(!map?.tmdb){animeNoMatch(id,m,token,offline);return}
  store.touch({cat:"anime",id,title:m.title,cover:m.cover});
  if(map.kind==="movie"){
-  app.innerHTML=`<a class="back" href="#/anime/${id}">${ic("arrow")} ${esc(m.title)}</a><div class="ap-watch-head"><div><h2>${esc(m.title)}</h2><div class="ep-now">Movie</div></div></div><div class="ap-player-wrap" id="aWrap"></div>`;
+  app.innerHTML=`<a class="back" href="#/anime/${id}">${ic("arrow")} ${esc(m.title)}</a><div class="ap-watch-head"><div><h2>${esc(m.title)}</h2><div class="ep-now">Movie</div></div></div><div class="xl-download-area"><button class="btn g" id="xlAnimeDlBtn" type="button">↓ Download</button><div class="xl-download-results" id="xlAnimeDlResults" hidden aria-live="polite"></div></div><div class="ap-player-wrap" id="aWrap"></div>`;
+  window.XLDownloads?.mount($("#xlAnimeDlBtn"),$("#xlAnimeDlResults"),{title:m.title,year:m.year,category:"anime"});
   embedSwitch($("#aWrap"),m.title,movieList(map.tmdb,map.imdb),{autoPick:true});return;
  }
  const KEY="nyra:ep:"+id,SEEN="nyra:seen:"+id,saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}})();
@@ -544,6 +545,7 @@ async function animeWatch(id,m,token){
  const S={e:Math.min(Math.max(Number(saved.e)||1,1),total),r:0};
  app.innerHTML=`<a class="back" href="#/anime/${id}">${ic("arrow")} ${esc(m.title)}</a>
  <div class="ap-watch-head"><div><h2>${esc(m.title)}</h2><div class="ep-now" id="aLbl"></div></div><div class="ap-player-actions"><button class="btn g" id="aReload" type="button">${ic("refresh")}</button><button class="btn" id="aFs" type="button">${ic("full")} Fullscreen</button></div></div>
+ <div class="xl-download-area"><button class="btn g" id="xlEpDlBtn" type="button">↓ Download episode</button><div class="xl-download-results" id="xlEpDlResults" hidden aria-live="polite"></div></div>
  <div class="ap-player-wrap" id="aWrap"></div>
  <div class="ep-nav"><button class="btn g" id="aPrev" type="button">${ic("left")} Prev</button><span class="ep-src"><i></i>${esc(srv.label)}</span><button class="btn" id="aNext" type="button">Next ${ic("right")}</button></div>
  ${String(map.tmdb)!==OP_TMDB&&nums.length>1?'<button class="btn g" id="aMode" type="button"></button>':""}
@@ -562,6 +564,7 @@ async function animeWatch(id,m,token){
   try{localStorage.setItem(KEY,JSON.stringify({e:S.e}));localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-2000)))}catch{}
   window.XLRes?.watching({cat:"anime",id,title:m.title,cover:m.cover,s:1,e:S.e});
   $("#aLbl").textContent=`Episode ${S.e} of ${total}`;
+  window.XLDownloads?.mount($("#xlEpDlBtn"),$("#xlEpDlResults"),{title:m.title,queryTitle:m.title+" Episode "+S.e,year:m.year,category:"anime episode"});
   $("#aPrev").disabled=S.e<=1;$("#aNext").disabled=S.e>=total;
   const mb=$("#aMode");if(mb)mb.textContent=`Wrong episode? Numbering: ${NAMES[mode]}`;
   drawList();
