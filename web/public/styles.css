@@ -293,3 +293,16 @@ body:not(.mv-off) .hero:before{animation:mv-zoom 24s ease-in-out infinite altern
 html.has-photo body{background:transparent!important}html.has-photo .fx-orbs{display:none}
 /* Keep the side arrows clear of the slide's text and poster. */
 @media(hover:hover) and (min-width:701px){.hs-in{padding-left:72px;padding-right:72px}.hs-dots{left:72px}}
+
+/* ---------- Verified direct downloads ---------- */
+.xl-download-area{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:10px 0;max-width:100%}
+.xl-download-results{width:min(100%,760px);margin:8px 0 14px;padding:14px;border:1px solid var(--bd);border-radius:16px;background:color-mix(in srgb,var(--sf) 94%,transparent);box-shadow:0 12px 34px #0004}
+.xl-download-results[hidden]{display:none}
+.xl-dl-note{margin:0;color:var(--mu);font-size:13px;line-height:1.5}
+.xl-dl-entry+.xl-dl-entry{border-top:1px solid var(--bd);margin-top:12px;padding-top:12px}
+.xl-dl-title{font-size:14px;font-weight:700}
+.xl-dl-title span{font-weight:500;color:var(--mu)}
+.xl-dl-license{margin:5px 0 0;color:var(--mu);font-size:11px}
+.xl-dl-license a{color:var(--fg);text-decoration:underline;text-underline-offset:2px}
+.xl-dl-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.xl-dl-link{font-size:12px;padding:8px 12px;min-height:36px}
