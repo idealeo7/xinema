@@ -210,7 +210,9 @@
         const continueButton = resultsNode.querySelector(".xl-dl-continue");
         continueButton.disabled = true;
         try {
-          const searchOpts = Object.assign({}, opts);\n          if (category === "series") searchOpts.queryTitle = String(opts.title || "") + " S" + String(seasonNode.value).padStart(2,"0") + "E" + String(episodeNode.value).padStart(2,"0");\n          const items = await findDownloads(searchOpts);
+          const searchOpts = Object.assign({}, opts);
+          if (category === "series") searchOpts.queryTitle = String(opts.title || "") + " S" + String(seasonNode.value).padStart(2,"0") + "E" + String(episodeNode.value).padStart(2,"0");
+          const items = await findDownloads(searchOpts);
           renderResults(output, items, opts.category);
           if (episodic) {
             const picked = document.createElement("p");
