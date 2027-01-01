@@ -36,7 +36,7 @@ const make=(tag,attrs,parent)=>{const e=document.createElementNS(NS,tag);for(con
 /* Three slightly different strengths for red, green and blue give a faint colour fringe at the rim only. */
 const ONLY=["1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0","0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0","0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0"];
 /* Rim light: a key light from the top-left and a softer bounce from the bottom-right. */
-const LIGHTS=[{name:"key",az:225,el:38,k:.9},{name:"bounce",az:45,el:24,k:.3}];
+const LIGHTS=[{name:"key",az:225,el:38,k:.9,exp:22},{name:"bounce",az:45,el:24,k:.3,exp:14},{name:"glint",az:225,el:58,k:.55,exp:70}];
 function build(el){
  const w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);if(!w||!h)return;
  if(!defs){const s=document.createElementNS(NS,"svg");s.setAttribute("width","0");s.setAttribute("height","0");s.setAttribute("aria-hidden","true");s.style.position="absolute";document.body.append(s);defs=make("defs",{},s)}
@@ -55,9 +55,11 @@ function build(el){
  if(c.rim>0){
   make("feImage",{href:M.h,x:0,y:0,width:w,height:h,preserveAspectRatio:"none",result:"hraw"},f);
   make("feGaussianBlur",{in:"hraw",stdDeviation:1,result:"hgt"},f);
-  for(const L of LIGHTS){const s=make("feSpecularLighting",{in:"hgt",surfaceScale:-8,specularConstant:(c.rim*L.k).toFixed(3),specularExponent:22,"lighting-color":"#ffffff",result:L.name},f);make("feDistantLight",{azimuth:L.az,elevation:L.el},s)}
-  make("feBlend",{in:"key",in2:"lens",mode:"screen",result:"l1"},f);
-  make("feBlend",{in:"bounce",in2:"l1",mode:"screen"},f);
+  /* Depth follows the bezel width, so a wide glass bar and a small button both get a rim of the right height. */
+  const depth=Math.max(4,Math.round(bz*.45));
+  let last="lens";
+  LIGHTS.forEach((L,i)=>{const s=make("feSpecularLighting",{in:"hgt",surfaceScale:-depth,specularConstant:(c.rim*L.k).toFixed(3),specularExponent:L.exp,"lighting-color":"#ffffff",result:L.name},f);make("feDistantLight",{azimuth:L.az,elevation:L.el},s);
+   const o="rim"+i;make("feBlend",{in:L.name,in2:last,mode:"screen",result:o},f);last=o});
  }
  const base=+el.dataset.scale||c.scale;
  const o={w,h,r,f,d,sp,base,key};live.set(el,o);bend(o,1);

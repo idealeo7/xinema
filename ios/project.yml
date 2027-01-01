@@ -1,0 +1,38 @@
+# iOS project for XcodeGen (https://github.com/yonaskolb/XcodeGen). Needs a Mac with Xcode 15 or later.
+# Setup:   brew install xcodegen && cd ios && xcodegen generate && open Xinema.xcodeproj
+# The web app in ../web/public is copied into the app bundle as the "Web" folder.
+name: Xinema
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    MARKETING_VERSION: "28.0"
+    CURRENT_PROJECT_VERSION: "28"
+    DEVELOPMENT_TEAM: ""   # your Apple team ID, needed to run on a device
+targets:
+  Xinema:
+    type: application
+    platform: iOS
+    sources:
+      - path: Xinema/Sources
+      - path: Xinema/blocklist.json
+      - path: Xinema/adblock-allow.txt
+      - path: ../web/public
+        name: Web
+        type: folder
+        buildPhase: resources
+    info:
+      path: Xinema/Info.plist
+      properties:
+        CFBundleDisplayName: Xinema
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIStatusBarStyle: UIStatusBarStyleLightContent
+        LSApplicationCategoryType: public.app-category.entertainment
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.xinema
+        GENERATE_INFOPLIST_FILE: NO

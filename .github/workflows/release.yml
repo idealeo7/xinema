@@ -107,8 +107,30 @@ jobs:
           name: windows-setup
           path: installer/Xinema-Setup.exe
 
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop
+
+      - name: Install WebKitGTK
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev
+
+      - name: Build and pack the Linux app
+        run: bash scripts/package-linux.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/Xinema-linux-x86_64.tar.gz
+
   release:
-    needs: [apk, exe]
+    needs: [apk, exe, linux]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -127,8 +149,8 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release delete "$TAG" --yes --cleanup-tag
           fi
-          gh release create "$TAG" dist/Xinema-android.apk dist/Xinema-pc.exe dist/Xinema-Setup.exe \
+          gh release create "$TAG" dist/Xinema-android.apk dist/Xinema-pc.exe dist/Xinema-Setup.exe dist/Xinema-linux-x86_64.tar.gz \
             --title "Xinema build ${BUILD}" \
-            --notes "Xinema for Android (.apk), portable Windows (.exe), and Windows installer (Xinema-Setup.exe). Built from ${GITHUB_SHA}." \
+            --notes "Xinema for Android (.apk), portable Windows (.exe), Windows installer (Xinema-Setup.exe) and Linux (.tar.gz). Licence: GPL-3.0. Built from ${GITHUB_SHA}." \
             --target "${GITHUB_SHA}" --latest
           gh release edit "$TAG" --prerelease=false

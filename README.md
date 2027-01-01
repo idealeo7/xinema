@@ -1,63 +1,87 @@
 # Xinema
 
-**Xinema** is a lightweight anime, movie, and series browser for Windows and Android, with a locally bundled interface and network-filtering features.
+Xinema is a free, ad-filtered app for browsing and watching anime, movies and series. It runs on Android, Windows, Linux, iOS (source only for now) and in the browser.
 
-[**Download releases**](https://github.com/idealeo7/xinema/releases) · [Report a bug](https://github.com/idealeo7/xinema/issues)
-
-## Downloads
-
-Use the official [GitHub Releases page](https://github.com/idealeo7/xinema/releases) for available builds. Downloadable installers are only available when a release includes them.
+[**Download the latest build**](https://github.com/idealeo7/xinema/releases/latest) · [Report a problem](https://github.com/idealeo7/x-lunar/issues/new/choose) · [Changelog](CHANGELOG.md) · [Licence](LICENSE) · [Notices](NOTICE.md)
 
 ## Features
 
-### Browse and discover
-- Browse anime, movies, and series from the main navigation.
-- Search for titles.
-- Browse movie and series categories and genres where available.
-- Save titles to the app's library.
+- **Browse:** trending, seasonal, popular and top-rated anime; movies and series with genre rows and search.
+- **Rankings and calendar:** ranked anime lists and a simulcast calendar.
+- **Your library:** save titles, continue where you left off, and see a saved list by type.
+- **Streaks and badges:** a daily streak, XP and badges, kept on this device.
+- **Look:** accent colours, background colour or photo, classic, filled, liquid-glass and pure-refraction button styles, with tuning sliders. Motion effects have switches in Settings.
+- **Reports:** Settings → Report a problem opens a pre-filled GitHub issue.
+- **Updates:** the app tells you when a newer build is out and links to the download.
+- **Ad filtering:** blocks known ad and tracker hosts on Android, Windows and iOS.
 
-### Playback and network filtering
-- Uses the configured CinemaOS playback provider.
-- Filters known advertising and tracker requests while allowing configured playback-provider hosts.
-- The Windows app denies pop-up windows and restricts top-level navigation.
-- The app interface is bundled locally; streaming still requires an internet connection and depends on external providers.
+Xinema has no account system. Your library, settings and progress stay on the device you use.
 
-### Personalization
-- Customize available accent colors and interface effects.
-- Manage saved titles and cache controls in Settings where available.
+## Platforms and downloads
 
-### Windows desktop
-- Native desktop wrapper written in Rust using Tao and Wry/WebView2.
-- Press **F11** to toggle borderless full-screen mode; press F11 again to return to windowed mode.
-- The interface is bundled into the desktop executable.
+| Platform | Status | Where |
+| --- | --- | --- |
+| Android | Released (APK) | Releases page |
+| Windows | Released (portable `.exe` and `Xinema-Setup.exe`) | Releases page |
+| Linux (x86_64) | New in build 28: `Xinema-linux-x86_64.tar.gz` (needs WebKitGTK 4.1) | Releases page |
+| iOS | Source only in `ios/`. Not yet tested on a device or released | Build it yourself on a Mac |
+| Web | Runs in any modern browser | GitHub Pages deployment |
 
-### Android
-- Touch-friendly navigation and settings.
-- Network-filtering rules designed to leave configured stream-provider hosts accessible.
+On Android, allow installs from your browser or file manager when asked. After an update, uninstall the old version first if Android refuses to install over it.
 
-## How to use
+## Build from source
 
-1. Open the [Releases page](https://github.com/idealeo7/xinema/releases).
-2. Download a Windows or Android build if one is attached to the latest release.
-3. Open Xinema and browse or search for a title.
-4. Open a title and start playback when a provider is available.
-5. Use **Saved** and **Settings** to manage your library and preferences.
+### Web (any platform)
+The app is plain HTML, CSS and JavaScript in `web/public/`. Serve that folder with any static web server.
 
-## Build the Windows desktop app
-
-Requirements: a stable Rust toolchain and the Microsoft Edge WebView2 Runtime on Windows.
-
-From the repository root:
-
+### Windows
+Requires a stable Rust toolchain and the Microsoft Edge WebView2 Runtime.
 ```powershell
 cd desktop
 cargo build --release --locked
 ```
 
-The executable is produced in the Cargo release output directory under `desktop/target/release`.
+### Linux
+Requires Rust and WebKitGTK 4.1.
+```sh
+sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libsoup-3.0-dev
+scripts/package-linux.sh        # writes dist/Xinema-linux-x86_64.tar.gz
+```
 
-## Feedback
+### Android
+`scripts/repack_apk.py` puts the web app into the existing APK. The release workflow signs it with the project key.
 
-Report bugs or suggest improvements through [GitHub Issues](https://github.com/idealeo7/xinema/issues). Include your platform, steps to reproduce the issue, and the result you expected.
+### iOS
+Requires a Mac with Xcode 15 or later and XcodeGen.
+```sh
+brew install xcodegen
+cd ios
+xcodegen generate
+open Xinema.xcodeproj
+```
+Before you run it on a device, set your own bundle identifier and Apple team in `ios/project.yml`. `ios/Xinema/blocklist.json` is generated by `scripts/make_ios_blocklist.py` from the shared ad-block lists.
 
-Xinema is an independent project. Availability and playback quality depend on external providers and their services.
+## How playback works
+
+Xinema does not host, store or re-encode any video. Catalogue data comes from public services listed in [NOTICE.md](NOTICE.md). Playback uses third-party embedded players, which Xinema does not control. Their availability, quality and legality depend on each provider and on where you live. Xinema only lists the providers it uses so that you can see where a stream comes from.
+
+## Licence
+
+Xinema is free software, licensed under the **GNU General Public License v3.0** (see [LICENSE](LICENSE)). You may use, study, change and share it under those terms. If you share a modified version, you must share its source under the same licence and keep the notices. Third-party credits are in [NOTICE.md](NOTICE.md).
+
+## Legal notices
+
+- **No warranty.** Xinema is provided "as is", without warranty of any kind, as set out in sections 15 and 16 of the GPL-3.0.
+- **Not affiliated.** Xinema is an independent project. It is not affiliated with, endorsed by or sponsored by AniList, MyAnimeList, Jikan, TMDB, IMDb, Cinemeta, AnyPlay, the Internet Archive, YouTube, CinemaOS, Nuvio, or any embed provider. Their names identify data sources only.
+- **Trademarks.** All names, logos and marks belong to their owners.
+- **Your responsibility.** You are responsible for what you watch and for following the laws where you live and the terms of each service you use. Watch only content that is legally available to you.
+- **Copyright and takedown.** If you believe Xinema links to or lists material you own or represent, open a [GitHub issue](https://github.com/idealeo7/x-lunar/issues/new/choose) and choose "Copyright or takedown concern". Include the title, the link or page, and your contact details. Xinema does not host the content, but the listing or link can be removed.
+- **Privacy.** Xinema has no account. It sends requests to the catalogue and playback services listed above, and it stores your library and settings on your device. A report is sent only if you submit it on GitHub.
+
+This section describes how the project is licensed and run. It is not legal advice, and it does not by itself protect anyone from a legal claim.
+
+## Contributing and feedback
+
+Report bugs or suggest features with the in-app report form or on [GitHub Issues](https://github.com/idealeo7/x-lunar/issues). Include your platform, the steps to reproduce the problem, and what you expected.
+
+Follow the author on [Instagram](https://www.instagram.com/haisam.munir), or star the project on [GitHub](https://github.com/idealeo7/x-lunar).

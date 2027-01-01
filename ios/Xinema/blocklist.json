@@ -1,0 +1,746 @@
+[
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?33across\\.com[:/?#]|^https?://33across\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?a\\-ads\\.com[:/?#]|^https?://a\\-ads\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?ad\\-maven\\.com[:/?#]|^https?://ad\\-maven\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?adcash\\.com[:/?#]|^https?://adcash\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?addthis\\.com[:/?#]|^https?://addthis\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?adform\\.net[:/?#]|^https?://adform\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?admaven\\.com[:/?#]|^https?://admaven\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?adnxs\\.com[:/?#]|^https?://adnxs\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?adroll\\.com[:/?#]|^https?://adroll\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?adservice\\.google\\.com[:/?#]|^https?://adservice\\.google\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?adskeeper\\.com[:/?#]|^https?://adskeeper\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?adspyglass\\.com[:/?#]|^https?://adspyglass\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?adsrvr\\.org[:/?#]|^https?://adsrvr\\.org$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?adsterra\\.com[:/?#]|^https?://adsterra\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?adxpose\\.com[:/?#]|^https?://adxpose\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?amazon\\-adsystem\\.com[:/?#]|^https?://amazon\\-adsystem\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?an\\.yandex\\.ru[:/?#]|^https?://an\\.yandex\\.ru$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?bidswitch\\.net[:/?#]|^https?://bidswitch\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?casalemedia\\.com[:/?#]|^https?://casalemedia\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?chartbeat\\.com[:/?#]|^https?://chartbeat\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?chartbeat\\.net[:/?#]|^https?://chartbeat\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?clickadu\\.com[:/?#]|^https?://clickadu\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?clickaine\\.com[:/?#]|^https?://clickaine\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?contextweb\\.com[:/?#]|^https?://contextweb\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?criteo\\.com[:/?#]|^https?://criteo\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?criteo\\.net[:/?#]|^https?://criteo\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?demdex\\.net[:/?#]|^https?://demdex\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?disqus\\.com[:/?#]|^https?://disqus\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?disquscdn\\.com[:/?#]|^https?://disquscdn\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?doubleclick\\.net[:/?#]|^https?://doubleclick\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?effectivegatecpm\\.com[:/?#]|^https?://effectivegatecpm\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?ero\\-advertising\\.com[:/?#]|^https?://ero\\-advertising\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?everesttech\\.net[:/?#]|^https?://everesttech\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?exoclick\\.com[:/?#]|^https?://exoclick\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?exosrv\\.com[:/?#]|^https?://exosrv\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?google\\-analytics\\.com[:/?#]|^https?://google\\-analytics\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?googleadservices\\.com[:/?#]|^https?://googleadservices\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?googlesyndication\\.com[:/?#]|^https?://googlesyndication\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?googletagmanager\\.com[:/?#]|^https?://googletagmanager\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?googletagservices\\.com[:/?#]|^https?://googletagservices\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?highperformanceformat\\.com[:/?#]|^https?://highperformanceformat\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?hilltopads\\.net[:/?#]|^https?://hilltopads\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?histats\\.com[:/?#]|^https?://histats\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?hotjar\\.com[:/?#]|^https?://hotjar\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?indexww\\.com[:/?#]|^https?://indexww\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?juicyads\\.com[:/?#]|^https?://juicyads\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?krxd\\.net[:/?#]|^https?://krxd\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?lijit\\.com[:/?#]|^https?://lijit\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?mc\\.yandex\\.ru[:/?#]|^https?://mc\\.yandex\\.ru$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?media\\.net[:/?#]|^https?://media\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?mgid\\.com[:/?#]|^https?://mgid\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?mixpanel\\.com[:/?#]|^https?://mixpanel\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?moatads\\.com[:/?#]|^https?://moatads\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?moatpixel\\.com[:/?#]|^https?://moatpixel\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?monetag\\.com[:/?#]|^https?://monetag\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?newrelic\\.com[:/?#]|^https?://newrelic\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?notifpush\\.com[:/?#]|^https?://notifpush\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?nr\\-data\\.net[:/?#]|^https?://nr\\-data\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?onclickads\\.net[:/?#]|^https?://onclickads\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?openx\\.net[:/?#]|^https?://openx\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?outbrain\\.com[:/?#]|^https?://outbrain\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?popads\\.net[:/?#]|^https?://popads\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?popcash\\.net[:/?#]|^https?://popcash\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?popunder\\.net[:/?#]|^https?://popunder\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?profitablecpmrate\\.com[:/?#]|^https?://profitablecpmrate\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?profitableratecpm\\.com[:/?#]|^https?://profitableratecpm\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?propellerads\\.com[:/?#]|^https?://propellerads\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?propellerclick\\.com[:/?#]|^https?://propellerclick\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?propu\\.sh[:/?#]|^https?://propu\\.sh$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?pubmatic\\.com[:/?#]|^https?://pubmatic\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?pushame\\.com[:/?#]|^https?://pushame\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?pushhouse\\.net[:/?#]|^https?://pushhouse\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?quantserve\\.com[:/?#]|^https?://quantserve\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?realsrv\\.com[:/?#]|^https?://realsrv\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?revcontent\\.com[:/?#]|^https?://revcontent\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?richaudience\\.com[:/?#]|^https?://richaudience\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?richpops\\.com[:/?#]|^https?://richpops\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?richpush\\.co[:/?#]|^https?://richpush\\.co$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?rlcdn\\.com[:/?#]|^https?://rlcdn\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?rubiconproject\\.com[:/?#]|^https?://rubiconproject\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?scorecardresearch\\.com[:/?#]|^https?://scorecardresearch\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?sharethis\\.com[:/?#]|^https?://sharethis\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?sharethrough\\.com[:/?#]|^https?://sharethrough\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?smartadserver\\.com[:/?#]|^https?://smartadserver\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?sovrn\\.com[:/?#]|^https?://sovrn\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?statcounter\\.com[:/?#]|^https?://statcounter\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?taboola\\.com[:/?#]|^https?://taboola\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?teads\\.tv[:/?#]|^https?://teads\\.tv$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?trafficfactory\\.biz[:/?#]|^https?://trafficfactory\\.biz$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?trafficjunky\\.net[:/?#]|^https?://trafficjunky\\.net$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?tsyndicate\\.com[:/?#]|^https?://tsyndicate\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?yieldmo\\.com[:/?#]|^https?://yieldmo\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ },
+ {
+  "trigger": {
+   "url-filter": "^https?://([^/]*\\.)?yllix\\.com[:/?#]|^https?://yllix\\.com$"
+  },
+  "action": {
+   "type": "block"
+  }
+ }
+]

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Xinema
+Comment=Anime, movies and series in one clean app
+Exec=Xinema
+Icon=xinema
+Terminal=false
+Categories=AudioVideo;Video;
+StartupWMClass=Xinema
