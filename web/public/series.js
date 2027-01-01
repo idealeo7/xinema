@@ -76,13 +76,15 @@ async function seriesView(rawId){
  const isSaved=store.has("series",id);
  const info=[meta.year||meta.releaseInfo,(meta.genres||[]).slice(0,3).join(" / "),meta.runtime,meta.imdbRating&&"IMDb "+meta.imdbRating].filter(Boolean).join(" · ");
  app.innerHTML=`<div class="bn" style="--im:url('${esc(banner)}')"></div><div class="ap-detail"><a class="back" href="#/series">${ic("arrow")} Back to series</a>
- <div class="ap-detail-head compact">${safeImg(cover,"","ap-poster")}<div><p class="ap-kicker">SERIES</p><h1 class="dt">${esc(title)}</h1><p class="mu">${esc(info)}</p><button class="btn g" id="sv" type="button">${isSaved?ic("check")+" Saved":"Save"}</button></div></div>
+ <div class="ap-detail-head compact">${safeImg(cover,"","ap-poster")}<div><p class="ap-kicker">SERIES</p><h1 class="dt">${esc(title)}</h1><p class="mu">${esc(info)}</p><button class="btn g" id="sv" type="button">${isSaved?ic("check")+" Saved":"Save"}</button><div class="xl-download-area"><button class="btn g" id="xlSeriesDlBtn" type="button">↓ Download</button><div class="xl-download-results" id="xlSeriesDlResults" hidden aria-live="polite"></div></div></div></div>
  <div class="ap-watch-head"><div><h2>Watch</h2><div class="ep-now" id="sLbl"></div></div><div class="ap-player-actions"><button class="btn g" id="sReload" type="button">${ic("refresh")} Reload</button><button class="btn" id="sFs" type="button">${ic("full")} Fullscreen</button></div></div>
+ <div class="xl-download-area"><button class="btn g" id="xlEpDlBtn" type="button">↓ Download episode</button><div class="xl-download-results" id="xlEpDlResults" hidden aria-live="polite"></div></div>
  <div class="ap-player-wrap" id="sWrap"></div>
  <div class="ep-nav"><button class="btn g" id="sPrev" type="button">${ic("left")} Prev</button><span class="ep-src"><i></i><span id="sSrv"></span></span><button class="btn" id="sNext" type="button">Next ${ic("right")}</button></div>
  <section class="ep-panel"><div class="ep-head"><b>Episodes</b><span class="mu" id="sCount"></span></div><div class="ep-seasons" id="sSeasons"></div><div class="ep-ranges" id="sRanges"></div><div class="ep-grid" id="sGrid"></div></section>
  ${meta.description?`<section class="ap-about"><h2>About</h2><p style="max-width:70ch;white-space:pre-line">${esc(meta.description)}</p></section>`:""}
  <p class="mu ap-footnote">Playback uses CinemaOS only; availability depends on the title.</p></div>`;
+ window.XLDownloads?.mount($("#xlSeriesDlBtn"),$("#xlSeriesDlResults"),{title:title,year:meta.year||meta.releaseInfo,category:"series"});
  const wrap=$("#sWrap");let ft=0;
  warmHosts(SERIES_SERVERS.map(s=>s.url(tmdb,imdb,1,1)).filter(Boolean));
  const srvList=()=>SERIES_SERVERS.map((s,i)=>({i,label:s.label,url:s.url(tmdb,imdb,S.s,S.e)})).filter(x=>x.url);
@@ -96,6 +98,7 @@ async function seriesView(rawId){
   try{localStorage.setItem(KEY,JSON.stringify({s:S.s,e:S.e,srv:S.srv}));localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-3000)))}catch{}window.XLRes?.watching({cat:"series",id,title,cover,s:S.s,e:S.e});
   store.touch({cat:"series",id,title,cover});
   const c=cur();$("#sLbl").textContent=`${abs?"Episode "+nOf()+" · ":""}${S.s===0?"Special":"Season "+S.s} · ${abs?"Ep ":"Episode "}${S.e}${c?.t?" · "+c.t:""}`;
+  window.XLDownloads?.mount($("#xlEpDlBtn"),$("#xlEpDlResults"),{title:title,queryTitle:title+" S"+String(S.s).padStart(2,"0")+"E"+String(S.e).padStart(2,"0")+(c?.t?" "+c.t:""),year:meta.year||meta.releaseInfo,category:"series episode"});
   const fi=flat.findIndex(x=>x.s===S.s&&x.e===S.e),can=d=>{let i=fi+d;while(flat[i]?.soon)i+=d;return !!flat[i]};
   $("#sPrev").disabled=!can(-1);$("#sNext").disabled=!can(1);
   epDraw("s",F);drawSrv();

@@ -200,7 +200,7 @@ function mountStreamLab(box,info,j){
  function render(){
   const b=bestOf();
   /* Download: only for free films hosted on the Internet Archive (public domain or freely licensed). Links to the file itself. */
-  const dl=box.querySelector("#dlFilm");if(dl){if(b?.url){dl.href=b.url;dl.hidden=false}else dl.hidden=true}
+  const dl=box.querySelector("#dlFilm");if(dl){if(b?.url && window.XLDownloads?.isOpenLicense(j?.metadata?.licenseurl)){dl.href=b.url;dl.hidden=false}else dl.hidden=true}
   list.innerHTML=cands.map(c=>`<div class="srv ${c.status} ${S.cur===c?"cur":""}"><div class="si"><b>${esc(c.host)}</b><small>${[esc(c.fileLabel),c.size&&fmtSize(c.size),b===c&&c.status==="ok"&&"<em>Best</em>"].filter(Boolean).join(" · ")}</small></div>${chip(c)}<button class="btn g use" data-k="${c.k}" ${c.status!=="ok"?"disabled":""}>${S.cur===c?"Playing":"Use"}</button></div>`).join("");
  }
  function start(c,{resume=false,t=0}={}){
@@ -362,12 +362,13 @@ async function movieView(rawId){
  const meta=[info.year,info.runtime,info.rating&&"IMDb "+info.rating].filter(Boolean);
  const jw=`https://www.justwatch.com/us/search?q=${encodeURIComponent(info.title)}`;
  const ext=(href,label)=>`<a class="btn g" data-ext="1" target="_blank" rel="noopener noreferrer nofollow" href="${esc(href)}">${esc(label)}</a>`;
- app.innerHTML=`${info.banner?`<div class="bn" style="--im:url('${esc(info.banner)}')"></div>`:""}<div class="det">${safeImg(info.cover,"","ph")}<div><h1 class="dt">${esc(info.title)}</h1><p class="mu">${esc(meta.join(" · "))}</p><div class="tags">${info.genres.map(g=>`<span>${esc(g)}</span>`).join("")}</div>${free?'<span class="pill">FREE · FULL MOVIE</span><br>':""}<button class="btn g" id="sv">${saved?ic("check")+" Saved":"Save"}</button>${free?ext(`${IA}/details/${encodeURIComponent(info.iaId)}`,"Internet Archive"):ext(jw,"Where to watch")+ext(`https://www.imdb.com/title/${encodeURIComponent(rawId)}/`,"IMDb")}</div></div>
+ app.innerHTML=`${info.banner?`<div class="bn" style="--im:url('${esc(info.banner)}')"></div>`:""}<div class="det">${safeImg(info.cover,"","ph")}<div><h1 class="dt">${esc(info.title)}</h1><p class="mu">${esc(meta.join(" · "))}</p><div class="tags">${info.genres.map(g=>`<span>${esc(g)}</span>`).join("")}</div>${free?'<span class="pill">FREE · FULL MOVIE</span><br>':""}<button class="btn g" id="sv">${saved?ic("check")+" Saved":"Save"}</button><div class="xl-download-area"><button class="btn g" id="xlDlBtn" type="button">↓ Download</button><div class="xl-download-results" id="xlDlResults" hidden aria-live="polite"></div></div>${free?ext(`${IA}/details/${encodeURIComponent(info.iaId)}`,"Internet Archive"):ext(jw,"Where to watch")+ext(`https://www.imdb.com/title/${encodeURIComponent(rawId)}/`,"IMDb")}</div></div>
  ${free?"":'<div id="embBox"></div>'}<h2>Watch</h2><div id="watchBox">${free?'<div id="labBox"></div>':'<div id="freeBox" class="free-box"><p class="mu"><span class="ml-mini" aria-hidden="true"><span class="ml-scene"><i class="ml-ring"><i></i></i><i class="ml-ring r2"><i></i></i><i class="ml-ring r3"><i></i></i><span class="ml-moon"><span class="ml-logo"><img src="icons/icon.png" alt=""></span></span></span></span> Checking for a free full-length copy…</p></div>'}</div>
  ${info.trailer?`<h2>Trailer</h2>${trailerHTML(info.trailer,info.title)}`:""}
  <h2>About</h2><p style="white-space:pre-line;max-width:70ch" id="desc">${esc(info.desc)||"No description."}</p>${info.desc?`<div class="translation-box"><div class="translation-head"><span>Quick translation</span><button class="translate-btn" id="translateDesc">Translate to English</button></div><div class="translation-text">Translate the description on demand.</div></div>`:""}
  ${info.director.length?`<p class="mu">Director: ${esc(info.director.join(", "))}</p>`:""}${info.cast.length?`<p class="mu">Cast: ${esc(info.cast.join(", "))}</p>`:""}`;
  const sv=$("#sv");if(sv)sv.onclick=e=>{const on=store.toggle({cat:"movie",id:rawId,title:info.title,cover:info.cover});e.currentTarget.innerHTML=on?ic("check")+" Saved":"Save"};
+ window.XLDownloads?.mount($("#xlDlBtn"),$("#xlDlResults"),{title:info.title,year:info.year,category:"movie"});
  const td=$("#translateDesc");if(td)td.onclick=async()=>{td.disabled=true;td.textContent="Translating…";td.closest(".translation-box").querySelector(".translation-text").textContent=await translateText(info.desc,"en","auto");td.textContent="Translated"};
  if(info.soon){$("#watchBox").innerHTML=soonBlock(x0(info.released),"movie");return}
  if(free){const lab=$("#labBox");if(lab)lab.innerHTML='<p class="mu">Looking for this title on CinemaOS…</p>';titleIds(info.title,info.year).then(ids=>{if(stale(token))return;const box=document.createElement("div");box.className="ap-player-wrap";$("#labBox")?.after(box);embedSwitch(box,info.title,movieList(ids.tmdb||"",ids.imdb||""),{autoPick:true})}).catch(()=>{if(!stale(token)&&lab)lab.innerHTML='<p class="mu">CinemaOS could not match this title.</p>'});return}
@@ -530,7 +531,8 @@ async function animeWatch(id,m,token){
  if(!map?.tmdb){animeNoMatch(id,m,token,offline);return}
  store.touch({cat:"anime",id,title:m.title,cover:m.cover});
  if(map.kind==="movie"){
-  app.innerHTML=`<a class="back" href="#/anime/${id}">${ic("arrow")} ${esc(m.title)}</a><div class="ap-watch-head"><div><h2>${esc(m.title)}</h2><div class="ep-now">Movie</div></div></div><div class="ap-player-wrap" id="aWrap"></div>`;
+  app.innerHTML=`<a class="back" href="#/anime/${id}">${ic("arrow")} ${esc(m.title)}</a><div class="ap-watch-head"><div><h2>${esc(m.title)}</h2><div class="ep-now">Movie</div></div></div><div class="xl-download-area"><button class="btn g" id="xlAnimeDlBtn" type="button">↓ Download</button><div class="xl-download-results" id="xlAnimeDlResults" hidden aria-live="polite"></div></div><div class="ap-player-wrap" id="aWrap"></div>`;
+  window.XLDownloads?.mount($("#xlAnimeDlBtn"),$("#xlAnimeDlResults"),{title:m.title,year:m.year,category:"anime"});
   embedSwitch($("#aWrap"),m.title,movieList(map.tmdb,map.imdb),{autoPick:true});return;
  }
  const KEY="nyra:ep:"+id,SEEN="nyra:seen:"+id,saved=(()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}})();
@@ -543,6 +545,7 @@ async function animeWatch(id,m,token){
  const S={e:Math.min(Math.max(Number(saved.e)||1,1),total),r:0};
  app.innerHTML=`<a class="back" href="#/anime/${id}">${ic("arrow")} ${esc(m.title)}</a>
  <div class="ap-watch-head"><div><h2>${esc(m.title)}</h2><div class="ep-now" id="aLbl"></div></div><div class="ap-player-actions"><button class="btn g" id="aReload" type="button">${ic("refresh")}</button><button class="btn" id="aFs" type="button">${ic("full")} Fullscreen</button></div></div>
+ <div class="xl-download-area"><button class="btn g" id="xlEpDlBtn" type="button">↓ Download episode</button><div class="xl-download-results" id="xlEpDlResults" hidden aria-live="polite"></div></div>
  <div class="ap-player-wrap" id="aWrap"></div>
  <div class="ep-nav"><button class="btn g" id="aPrev" type="button">${ic("left")} Prev</button><span class="ep-src"><i></i>${esc(srv.label)}</span><button class="btn" id="aNext" type="button">Next ${ic("right")}</button></div>
  ${String(map.tmdb)!==OP_TMDB&&nums.length>1?'<button class="btn g" id="aMode" type="button"></button>':""}
@@ -561,6 +564,7 @@ async function animeWatch(id,m,token){
   try{localStorage.setItem(KEY,JSON.stringify({e:S.e}));localStorage.setItem(SEEN,JSON.stringify([...seen].slice(-2000)))}catch{}
   window.XLRes?.watching({cat:"anime",id,title:m.title,cover:m.cover,s:1,e:S.e});
   $("#aLbl").textContent=`Episode ${S.e} of ${total}`;
+  window.XLDownloads?.mount($("#xlEpDlBtn"),$("#xlEpDlResults"),{title:m.title,queryTitle:m.title+" Episode "+S.e,year:m.year,category:"anime episode"});
   $("#aPrev").disabled=S.e<=1;$("#aNext").disabled=S.e>=total;
   const mb=$("#aMode");if(mb)mb.textContent=`Wrong episode? Numbering: ${NAMES[mode]}`;
   drawList();
